@@ -1,0 +1,557 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #0b0e17;
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    direction: rtl;
+}
+
+.calendar-app {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    padding: 30px 0 15px;
+}
+
+.back-link {
+    color: #818cf8;
+    text-decoration: none;
+    font-size: 0.85rem;
+    display: inline-block;
+    margin-bottom: 12px;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+}
+
+.back-link:hover { opacity: 1; }
+
+h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #818cf8, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.subtitle {
+    color: #64748b;
+    margin-top: 6px;
+    font-size: 0.95rem;
+}
+
+.location-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    margin-bottom: 10px;
+}
+
+.location-bar span {
+    color: #94a3b8;
+    font-size: 0.9rem;
+}
+
+#changeLocationBtn {
+    background: rgba(129, 140, 248, 0.12);
+    border: 1px solid rgba(129, 140, 248, 0.3);
+    color: #818cf8;
+    padding: 5px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+
+#changeLocationBtn:hover { background: rgba(129, 140, 248, 0.2); }
+
+/* Shabbat Banner */
+.shabbat-banner {
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+    border: 1px solid rgba(129, 140, 248, 0.3);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.shabbat-banner-icon { font-size: 2.5rem; flex-shrink: 0; }
+
+.shabbat-banner-content { flex: 1; min-width: 200px; }
+
+.shabbat-banner-parsha {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #e0e7ff;
+    margin-bottom: 4px;
+}
+
+.shabbat-banner-subtitle {
+    font-size: 0.85rem;
+    color: #94a3b8;
+}
+
+.shabbat-banner-times {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.shabbat-time-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 20px;
+    border-radius: 10px;
+    min-width: 120px;
+}
+
+.shabbat-time-badge.entry {
+    background: rgba(251, 191, 36, 0.15);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.shabbat-time-badge.exit {
+    background: rgba(167, 139, 250, 0.15);
+    border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
+.shabbat-time-badge .badge-label {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-bottom: 4px;
+}
+
+.shabbat-time-badge .badge-time {
+    font-size: 1.5rem;
+    font-weight: 700;
+    direction: ltr;
+}
+
+.shabbat-time-badge.entry .badge-time { color: #fbbf24; }
+.shabbat-time-badge.exit .badge-time { color: #a78bfa; }
+
+/* Parsha List */
+.parsha-section {
+    margin-bottom: 16px;
+}
+
+.parsha-section h3 {
+    color: #c4b5fd;
+    font-size: 1rem;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.parsha-list {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 transparent;
+}
+
+.parsha-list::-webkit-scrollbar { height: 6px; }
+.parsha-list::-webkit-scrollbar-track { background: transparent; }
+.parsha-list::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+.parsha-card {
+    flex-shrink: 0;
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    min-width: 160px;
+    text-align: center;
+}
+
+.parsha-card:hover {
+    background: rgba(129, 140, 248, 0.1);
+    border-color: rgba(129, 140, 248, 0.3);
+}
+
+.parsha-card.active {
+    background: rgba(129, 140, 248, 0.15);
+    border-color: #818cf8;
+}
+
+.parsha-card .parsha-name {
+    font-weight: 700;
+    color: #e0e7ff;
+    font-size: 0.95rem;
+    margin-bottom: 3px;
+}
+
+.parsha-card .parsha-date {
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.parsha-card .parsha-times {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 6px;
+    font-size: 0.8rem;
+}
+
+.parsha-card .parsha-candle { color: #fbbf24; }
+.parsha-card .parsha-havdalah { color: #a78bfa; }
+
+/* Parsha Detail */
+.parsha-detail {
+    background: linear-gradient(135deg, rgba(129, 140, 248, 0.08), rgba(52, 211, 153, 0.05));
+    border: 1px solid rgba(129, 140, 248, 0.2);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    display: none;
+}
+
+.parsha-detail.visible { display: block; }
+
+.parsha-detail h3 {
+    color: #c4b5fd;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+}
+
+.parsha-detail .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.parsha-detail .detail-row:last-child { border-bottom: none; }
+.parsha-detail .detail-label { color: #94a3b8; font-size: 0.9rem; }
+.parsha-detail .detail-value { color: #e0e7ff; font-weight: 600; font-size: 1rem; direction: ltr; }
+.parsha-detail .detail-value.candle { color: #fbbf24; }
+.parsha-detail .detail-value.havdalah { color: #a78bfa; }
+
+/* Navigation */
+.nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    margin-bottom: 12px;
+}
+
+.nav-btn {
+    background: rgba(129, 140, 248, 0.1);
+    border: 1px solid rgba(129, 140, 248, 0.25);
+    color: #818cf8;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.nav-btn:hover { background: rgba(129, 140, 248, 0.2); transform: scale(1.05); }
+
+.month-info { text-align: center; display: flex; flex-direction: column; gap: 2px; }
+
+.hebrew-date { font-size: 1.3rem; color: #c4b5fd; font-weight: 700; }
+.gregorian-date { font-size: 0.9rem; color: #64748b; }
+
+/* Today Info */
+.today-info {
+    text-align: center;
+    padding: 10px 16px;
+    background: linear-gradient(135deg, rgba(129, 140, 248, 0.12), rgba(52, 211, 153, 0.08));
+    border-radius: 10px;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    color: #c4b5fd;
+    display: none;
+    border: 1px solid rgba(129, 140, 248, 0.15);
+}
+
+.today-info.visible { display: block; }
+
+/* Calendar Grid */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.day-header {
+    text-align: center;
+    padding: 10px 0;
+    font-size: 0.85rem;
+    color: #475569;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.day-header.shabbat-col { color: #fbbf24; }
+.day-header.friday-col { color: #f472b6; }
+
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+/* Day Cells - BIG */
+.day-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    padding: 8px 4px;
+    min-height: 90px;
+    position: relative;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid transparent;
+}
+
+.day-cell:hover {
+    background: rgba(129, 140, 248, 0.08);
+    border-color: rgba(129, 140, 248, 0.2);
+}
+
+.day-cell.today {
+    background: rgba(129, 140, 248, 0.18);
+    border-color: #818cf8;
+    box-shadow: 0 0 14px rgba(129, 140, 248, 0.15);
+}
+
+.day-cell.shabbat-day { background: rgba(251, 191, 36, 0.06); }
+.day-cell.friday-day { background: rgba(244, 114, 182, 0.04); }
+
+.day-cell.selected {
+    border-color: #34d399;
+    background: rgba(52, 211, 153, 0.12);
+}
+
+.day-cell.other-month { opacity: 0.2; }
+
+.day-cell .day-num {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    line-height: 1;
+    margin-bottom: 3px;
+}
+
+.day-cell.shabbat-day .day-num { color: #fbbf24; }
+.day-cell.friday-day .day-num { color: #f472b6; }
+.day-cell.today .day-num { color: #818cf8; }
+
+.day-cell .day-heb {
+    font-size: 0.6rem;
+    color: #818cf8;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+/* Day badges */
+.day-badge {
+    font-size: 0.55rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+}
+
+.badge-shabbat { background: rgba(251, 191, 36, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); }
+.badge-candle { background: rgba(251, 191, 36, 0.25); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.35); }
+.badge-holiday { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+.badge-fast { background: rgba(156, 163, 175, 0.2); color: #d1d5db; border: 1px solid rgba(156, 163, 175, 0.3); }
+.badge-rosh-chodesh { background: rgba(167, 139, 250, 0.2); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.3); }
+
+/* Day Details */
+.day-details {
+    margin-top: 16px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.day-details h3 {
+    color: #c4b5fd;
+    margin-bottom: 14px;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.zmanim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+}
+
+.zman-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 16px;
+    background: rgba(255, 255, 255, 0.025);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    transition: background 0.15s;
+}
+
+.zman-item:hover { background: rgba(255, 255, 255, 0.04); }
+
+.zman-label { color: #94a3b8; font-size: 0.85rem; }
+
+.zman-value {
+    color: #e2e8f0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    direction: ltr;
+}
+
+.zman-item.highlight { background: rgba(251, 191, 36, 0.08); border-color: rgba(251, 191, 36, 0.2); }
+.zman-item.highlight .zman-label { color: #fbbf24; }
+.zman-item.holiday-item { background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.2); }
+.zman-item.holiday-item .zman-label { color: #fca5a5; }
+.zman-item.sunrise-item { background: rgba(251, 191, 36, 0.06); border-color: rgba(251, 191, 36, 0.15); }
+.zman-item.sunset-item { background: rgba(239, 68, 68, 0.06); border-color: rgba(239, 68, 68, 0.15); }
+
+/* Location Modal */
+.location-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    backdrop-filter: blur(4px);
+}
+
+.location-modal.hidden { display: none; }
+
+.modal-content {
+    background: #111827;
+    border-radius: 16px;
+    padding: 28px;
+    width: 92%;
+    max-width: 420px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-content h3 {
+    color: #c4b5fd;
+    margin-bottom: 14px;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+.modal-content input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    color: #e2e8f0;
+    font-size: 0.95rem;
+    font-family: inherit;
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+}
+
+.modal-content input:focus { outline: none; border-color: #818cf8; }
+.modal-content input::placeholder { color: #475569; }
+
+.city-results { max-height: 180px; overflow-y: auto; margin-bottom: 10px; }
+
+.city-result-item {
+    padding: 10px 12px;
+    cursor: pointer;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    transition: background 0.15s;
+}
+
+.city-result-item:hover { background: rgba(129, 140, 248, 0.12); }
+
+.preset-cities { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+
+.city-btn {
+    background: rgba(129, 140, 248, 0.1);
+    border: 1px solid rgba(129, 140, 248, 0.25);
+    color: #c4b5fd;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-family: inherit;
+    transition: all 0.15s;
+}
+
+.city-btn:hover { background: rgba(129, 140, 248, 0.2); border-color: rgba(129, 140, 248, 0.4); }
+
+.close-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    background: rgba(129, 140, 248, 0.12);
+    border: 1px solid rgba(129, 140, 248, 0.3);
+    color: #818cf8;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all 0.15s;
+}
+
+.close-btn:hover { background: rgba(129, 140, 248, 0.2); }
+
+.loading { text-align: center; padding: 16px; color: #64748b; font-size: 0.9rem; }
+
+@media (max-width: 700px) {
+    .calendar-app { padding: 12px; }
+    h1 { font-size: 1.8rem; }
+    .day-cell { min-height: 68px; padding: 5px 2px; }
+    .day-cell .day-num { font-size: 0.9rem; }
+    .day-cell .day-heb { font-size: 0.5rem; }
+    .day-badge { font-size: 0.45rem; padding: 1px 3px; }
+    .shabbat-banner { flex-direction: column; align-items: flex-start; gap: 12px; padding: 14px 16px; }
+    .shabbat-banner-times { width: 100%; justify-content: space-around; }
+    .zmanim-grid { grid-template-columns: 1fr; }
+    .parsha-card { min-width: 130px; }
+}

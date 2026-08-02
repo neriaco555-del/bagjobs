@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🐍 משחק סנייק - N&R Developers</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-wrapper">
+        <div id="header">
+            <div class="stat">
+                <span class="stat-label">ניקוד</span>
+                <span class="stat-value" id="score">0</span>
+            </div>
+            <div class="game-title">🐍 סנייק</div>
+            <div class="stat">
+                <span class="stat-label">שיא</span>
+                <span class="stat-value" id="highScore">0</span>
+            </div>
+        </div>
+
+        <div id="canvas-container">
+            <canvas id="gameCanvas"></canvas>
+            
+            <div id="start-screen" class="screen">
+                <div class="screen-content">
+                    <div class="snake-emoji">🐍</div>
+                    <h1>משחק סנייק</h1>
+                    <p class="instructions">השתמש בחיצים או WASD לתנועה</p>
+                    <div class="mode-selector">
+                        <button class="mode-btn active" data-mode="easy">קל</button>
+                        <button class="mode-btn" data-mode="medium">בינוני</button>
+                        <button class="mode-btn" data-mode="hard">קשה</button>
+                    </div>
+                    <button id="startBtn" class="play-btn">
+                        <span>▶</span> התחל משחק
+                    </button>
+                </div>
+            </div>
+
+            <div id="pause-screen" class="screen hidden">
+                <div class="screen-content">
+                    <div class="pause-icon">⏸</div>
+                    <h2>מושהה</h2>
+                    <p>לחץ על ESC או P להמשך</p>
+                </div>
+            </div>
+
+            <div id="gameover-screen" class="screen hidden">
+                <div class="screen-content">
+                    <div class="gameover-emoji">💀</div>
+                    <h2>המשחק נגמר!</h2>
+                    <div class="final-stats">
+                        <div class="final-stat">
+                            <span class="final-stat-value" id="finalScore">0</span>
+                            <span class="final-stat-label">ניקוד</span>
+                        </div>
+                        <div class="final-stat">
+                            <span class="final-stat-value" id="finalLength">0</span>
+                            <span class="final-stat-label">אורך</span>
+                        </div>
+                        <div class="final-stat">
+                            <span class="final-stat-value" id="finalTime">0s</span>
+                            <span class="final-stat-label">זמן</span>
+                        </div>
+                    </div>
+                    <div id="newRecord" class="new-record hidden">🏆 שיא חדש!</div>
+                    <button id="restartBtn" class="play-btn">
+                        <span>🔄</span> שחק שוב
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="controls">
+            <div class="control-row">
+                <button class="ctrl-btn" id="btn-up">▲</button>
+            </div>
+            <div class="control-row">
+                <button class="ctrl-btn" id="btn-left">◄</button>
+                <button class="ctrl-btn" id="btn-down">▼</button>
+                <button class="ctrl-btn" id="btn-right">►</button>
+            </div>
+        </div>
+
+        <div id="power-info" class="hidden">
+            <span id="power-icon"></span>
+            <span id="power-timer"></span>
+        </div>
+    </div>
+
+    <div id="particles-container"></div>
+    <script src="game.js"></script>
+</body>
+</html>

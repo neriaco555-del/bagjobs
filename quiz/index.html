@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>יוצר חידונים</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <header class="app-header">
+            <a href="../index.html" class="back-link">← חזרה לתיק עבודות</a>
+            <h1>🎯 בורר <span>חידונים</span></h1>
+            <p class="subtitle">צור חידון מותאם אישית עם רקעים, אפקטים ומעברים</p>
+        </header>
+
+        <div class="toolbar">
+            <button class="tool-btn active" id="btnEditor" onclick="showTab('editor')">
+                <span class="tool-icon">✏️</span> עורך
+            </button>
+            <button class="tool-btn" id="btnDesign" onclick="showTab('design')">
+                <span class="tool-icon">🎨</span> עיצוב
+            </button>
+            <button class="tool-btn" id="btnPreview" onclick="showTab('preview')">
+                <span class="tool-icon">▶️</span> תצוגה מקדימה
+            </button>
+        </div>
+
+        <!-- Editor Tab -->
+        <div class="tab-content active" id="tabEditor">
+            <div class="editor-layout">
+                <div class="settings-panel">
+                    <h3>⚙️ הגדרות חידון</h3>
+                    <div class="setting-group">
+                        <label>שם החידון</label>
+                        <input type="text" id="quizTitle" placeholder="הכנס שם לחידון..." value="החידון שלי">
+                    </div>
+                    <div class="setting-group">
+                        <label>תיאור</label>
+                        <textarea id="quizDesc" placeholder="תיאור קצר..." rows="2"></textarea>
+                    </div>
+                    <div class="setting-group">
+                        <label>ניקוד לכל תשובה נכונה</label>
+                        <input type="number" id="pointsPerQuestion" value="10" min="1" max="100">
+                    </div>
+                    <div class="setting-group">
+                        <label>זמן לכל שאלה (שניות, 0 = בלי הגבלה)</label>
+                        <input type="number" id="timePerQuestion" value="0" min="0" max="300">
+                    </div>
+                    <div class="setting-group" style="display:flex;align-items:center;justify-content:space-between;">
+                        <label style="margin-bottom:0;">הצג תשובות באופן אקראי</label>
+                        <label class="toggle">
+                            <input type="checkbox" id="shuffleAnswers" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <button class="btn-primary" onclick="addQuestion()">➕ הוסף שאלה</button>
+                </div>
+
+                <div class="questions-panel">
+                    <div class="questions-header">
+                        <h3>📋 שאלות (<span id="questionCount">0</span>)</h3>
+                        <button class="btn-small" onclick="addQuestion()">➕ הוסף שאלה</button>
+                    </div>
+                    <div id="questionsList" class="questions-list">
+                        <div class="empty-state">
+                            <div class="empty-icon">📝</div>
+                            <p>עדיין אין שאלות</p>
+                            <p class="empty-sub">לחץ על "הוסף שאלה" כדי להתחיל</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Design Tab -->
+        <div class="tab-content" id="tabDesign">
+            <div class="design-layout">
+                <div class="design-section">
+                    <h3>🎨 רקע</h3>
+                    <div class="bg-options">
+                        <div class="bg-category">
+                            <h4>צבעים מוצקים</h4>
+                            <div class="color-grid" id="solidColors"></div>
+                        </div>
+                        <div class="bg-category">
+                            <h4>גרדיאנטים</h4>
+                            <div class="gradient-grid" id="gradients"></div>
+                        </div>
+                        <div class="bg-category">
+                            <h4>תמונות רקע</h4>
+                            <div class="image-grid" id="bgImages"></div>
+                        </div>
+                        <div class="bg-category">
+                            <h4>צבע מותאם אישית</h4>
+                            <div class="custom-color">
+                                <input type="color" id="customBgColor" value="#1a1a2e">
+                                <input type="text" id="customBgHex" placeholder="#1a1a2e" value="#1a1a2e">
+                                <button class="btn-small" onclick="applyCustomColor()">החל</button>
+                            </div>
+                        </div>
+                        <div class="bg-category">
+                            <h4>📸 העלאת תמונה מהמכשיר</h4>
+                            <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                                <div class="upload-icon">📤</div>
+                                <div class="upload-text">לחץ או גרור תמונה לכאן</div>
+                                <div class="upload-hint">PNG, JPG, WEBP - עד 5MB</div>
+                            </div>
+                            <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFileUpload(event)">
+                            <div class="upload-preview" id="uploadPreview">
+                                <img id="uploadPreviewImg" src="" alt="תמונה מותאמת">
+                                <button class="remove-upload" onclick="removeUploadedImage()">✕</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="design-section">
+                    <h3>✨ אפקטים</h3>
+                    <div class="effects-grid" id="effectsGrid"></div>
+                </div>
+
+                <div class="design-section">
+                    <h3>🔄 מעברים</h3>
+                    <div class="transitions-grid" id="transitionsGrid"></div>
+                </div>
+
+                <div class="design-section">
+                    <h3>💬 סגנון תשובות</h3>
+                    <div class="answer-styles" id="answerStyles"></div>
+                </div>
+
+                <div class="design-section">
+                    <h3>🔤 גופן</h3>
+                    <div class="font-options" id="fontOptions"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview Tab -->
+        <div class="tab-content" id="tabPreview">
+            <div id="quizPreview" class="quiz-preview">
+                <div class="preview-placeholder">
+                    <div class="empty-icon">🎮</div>
+                    <p>לחץ על "תצוגה מקדימה" כדי לצפות בחידון</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Editor Modal -->
+        <div class="modal hidden" id="questionModal">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h3 id="modalTitle">הוסף שאלה</h3>
+                    <button class="modal-close" onclick="closeQuestionModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>טקסט השאלה</label>
+                        <textarea id="questionText" rows="3" placeholder="הכנס את השאלה..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>סוג השאלה</label>
+                        <div class="question-type-btns">
+                            <button class="type-btn active" data-type="multiple" onclick="setQuestionType('multiple')">בחירה מרובה</button>
+                            <button class="type-btn" data-type="truefalse" onclick="setQuestionType('truefalse')">נכון/לא נכון</button>
+                            <button class="type-btn" data-type="text" onclick="setQuestionType('text')">תשובה חופשית</button>
+                        </div>
+                    </div>
+
+                    <div id="answersSection">
+                        <div class="form-group">
+                            <label>תשובות</label>
+                            <div id="answersList" class="answers-editor"></div>
+                            <button class="btn-small" onclick="addAnswer()">➕ הוסף תשובה</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>הסבר (אופציונלי)</label>
+                        <input type="text" id="questionExplanation" placeholder="הסבר לתשובה הנכונה...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>ניקוד</label>
+                        <input type="number" id="questionPoints" value="10" min="1" max="100">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeQuestionModal()">ביטול</button>
+                    <button class="btn-primary" onclick="saveQuestion()">💾 שמור שאלה</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="quiz.js"></script>
+</body>
+</html>

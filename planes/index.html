@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משחק מטוסים</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+        <div id="ui">
+            <div id="score">ניקוד: <span id="scoreValue">0</span></div>
+            <div id="lives">חיים: <span id="livesValue">❤❤❤</span></div>
+        </div>
+        <div id="start-screen">
+            <h1>משחק מטוסים</h1>
+            <p>השתמש בחיצים לתנועה</p>
+            <p>לחץ על רווח để לירות</p>
+            <button id="startBtn">התחל משחק</button>
+        </div>
+        <div id="game-over-screen" class="hidden">
+            <h1>המשחק נגמר!</h1>
+            <p>ניקוד סופי: <span id="finalScore">0</span></p>
+            <button id="restartBtn">שחק שוב</button>
+        </div>
+    </div>
+    <script src="game.js"></script>
+</body>
+</html>

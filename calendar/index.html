@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>לוח שנה עברי ולועזי</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="calendar-app">
+        <header>
+            <a href="../index.html" class="back-link">← חזרה לתיק עבודות</a>
+            <h1>לוח שנה</h1>
+            <p class="subtitle">עברי ולועזי עם זמני שבת, חגים, זריחה ושקיעה</p>
+        </header>
+
+        <div class="location-bar">
+            <span id="locationName">📍 מאתר מיקום...</span>
+            <button id="changeLocationBtn">שנה מיקום</button>
+        </div>
+
+        <div class="shabbat-banner" id="shabbatBanner">
+            <div class="shabbat-banner-icon">🕯️</div>
+            <div class="shabbat-banner-content">
+                <div class="shabbat-banner-parsha" id="shabbatParsha">טוען...</div>
+                <div class="shabbat-banner-subtitle" id="shabbatDate"></div>
+            </div>
+            <div class="shabbat-banner-times">
+                <div class="shabbat-time-badge entry">
+                    <span class="badge-label">כניסת שבת</span>
+                    <span class="badge-time" id="shabbatEntry">--:--</span>
+                </div>
+                <div class="shabbat-time-badge exit">
+                    <span class="badge-label">יציאת שבת</span>
+                    <span class="badge-time" id="shabbatExit">--:--</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="parsha-section" id="parshaSection">
+            <h3>📅 פרשות קרובות</h3>
+            <div class="parsha-list" id="parshaList"></div>
+        </div>
+
+        <div class="parsha-detail" id="parshaDetail">
+            <h3 id="parshaDetailTitle"></h3>
+            <div class="detail-row">
+                <span class="detail-label">תאריך</span>
+                <span class="detail-value" id="parshaDetailDate"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">🕯️ כניסת שבת</span>
+                <span class="detail-value candle" id="parshaDetailCandle"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">✨ יציאת שבת</span>
+                <span class="detail-value havdalah" id="parshaDetailHavdalah"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">זריחה</span>
+                <span class="detail-value" id="parshaDetailSunrise"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">שקיעה</span>
+                <span class="detail-value" id="parshaDetailSunset"></span>
+            </div>
+        </div>
+
+        <div class="nav-bar">
+            <button id="prevMonth" class="nav-btn">→</button>
+            <div class="month-info">
+                <span id="hebrewMonthYear" class="hebrew-date"></span>
+                <span id="gregorianMonthYear" class="gregorian-date"></span>
+            </div>
+            <button id="nextMonth" class="nav-btn">←</button>
+        </div>
+
+        <div class="today-info" id="todayInfo"></div>
+
+        <div class="calendar-grid">
+            <div class="day-header">ראשון</div>
+            <div class="day-header">שני</div>
+            <div class="day-header">שלישי</div>
+            <div class="day-header">רביעי</div>
+            <div class="day-header">חמישי</div>
+            <div class="day-header friday-col">שישי</div>
+            <div class="day-header shabbat-col">שבת</div>
+        </div>
+        <div class="calendar-days" id="calendarDays"></div>
+
+        <div class="day-details" id="dayDetails">
+            <h3 id="selectedDateTitle">בחר תאריך לצפייה בזמני היום</h3>
+            <div class="zmanim-grid" id="zmanimGrid"></div>
+        </div>
+
+        <div class="location-modal hidden" id="locationModal">
+            <div class="modal-content">
+                <h3>בחר מיקום</h3>
+                <input type="text" id="citySearch" placeholder="חפש עיר..." autocomplete="off">
+                <div id="cityResults" class="city-results"></div>
+                <div class="preset-cities">
+                    <button class="city-btn" data-lat="32.0853" data-lon="34.7818" data-name="תל אביב" data-geo="293397">תל אביב</button>
+                    <button class="city-btn" data-lat="31.7683" data-lon="35.2137" data-name="ירושלים" data-geo="281184">ירושלים</button>
+                    <button class="city-btn" data-lat="32.7940" data-lon="34.9896" data-name="חיפה" data-geo="294801">חיפה</button>
+                    <button class="city-btn" data-lat="31.2530" data-lon="34.7915" data-name="באר שבע" data-geo="295277">באר שבע</button>
+                    <button class="city-btn" data-lat="29.5577" data-lon="34.9517" data-name="אילת" data-geo="294785">אילת</button>
+                    <button class="city-btn" data-lat="40.7128" data-lon="-74.0060" data-name="ניו יורק" data-geo="5128581">ניו יורק</button>
+                    <button class="city-btn" data-lat="51.5074" data-lon="-0.1278" data-name="לונדון" data-geo="2643743">לונדון</button>
+                </div>
+                <button id="closeModal" class="close-btn">סגור</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="calendar.js"></script>
+</body>
+</html>

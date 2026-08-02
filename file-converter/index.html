@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ממיר קבצים</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #0f0f1a 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #7c3aed;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            color: #a855f7;
+            transform: translateX(-5px);
+        }
+
+        .back-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #7f8c9b;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .converter-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .upload-zone {
+            border: 3px dashed rgba(124, 58, 237, 0.5);
+            border-radius: 16px;
+            padding: 60px 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: #7c3aed;
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            color: #7f8c9b;
+            font-size: 0.9rem;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-info {
+            display: none;
+            background: rgba(124, 58, 237, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+            border: 1px solid rgba(124, 58, 237, 0.3);
+        }
+
+        .file-info.active {
+            display: block;
+        }
+
+        .file-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .file-size {
+            color: #7f8c9b;
+            font-size: 0.9rem;
+        }
+
+        .options {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .options.active {
+            display: block;
+        }
+
+        .option-group {
+            margin-bottom: 25px;
+        }
+
+        .option-label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: block;
+            font-size: 1rem;
+        }
+
+        .format-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .format-btn {
+            padding: 12px 16px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-family: 'Heebo', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .format-btn:hover {
+            border-color: #7c3aed;
+            background: rgba(124, 58, 237, 0.2);
+        }
+
+        .format-btn.selected {
+            border-color: #7c3aed;
+            background: #7c3aed;
+        }
+
+        .convert-btn {
+            display: none;
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'Heebo', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 25px;
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.4);
+        }
+
+        .convert-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result {
+            display: none;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .result-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 35px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'Heebo', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(34, 197, 94, 0.4);
+        }
+
+        .categories {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .category-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .category-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .category-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+        }
+
+        .category-formats {
+            color: #7f8c9b;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .converter-box {
+                padding: 25px;
+            }
+
+            .upload-zone {
+                padding: 40px 20px;
+            }
+
+            .format-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../index.html" class="back-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            חזור לתיק עבודות
+        </a>
+
+        <h1>ממיר קבצים</h1>
+        <p class="subtitle">המר קבצים בקלות - תמונות, מסמכים ועוד</p>
+
+        <div class="converter-box">
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">📁</div>
+                <p class="upload-text">גרור קבצים לכאן או לחץ לבחירה</p>
+                <p class="upload-subtext">תומך בתמונות (PNG, JPG, WEBP, GIF), מסמכי טקסט, וקבצי אודיו</p>
+            </div>
+            <input type="file" id="fileInput" accept="image/*,.txt,.md,.html,.json,.csv,.mp3,.wav,.ogg">
+
+            <div class="file-info" id="fileInfo">
+                <p class="file-name" id="fileName"></p>
+                <p class="file-size" id="fileSize"></p>
+            </div>
+
+            <div class="options" id="options">
+                <div class="option-group">
+                    <span class="option-label">בחר פורמט יעד:</span>
+                    <div class="format-grid" id="formatGrid"></div>
+                </div>
+            </div>
+
+            <button class="convert-btn" id="convertBtn" disabled>המר עכשיו</button>
+
+            <div class="result" id="result">
+                <div class="result-icon">✅</div>
+                <p class="result-text">ההמרה הושלמה!</p>
+                <button class="download-btn" id="downloadBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                    </svg>
+                    הורד קובץ
+                </button>
+            </div>
+        </div>
+
+        <div class="categories">
+            <div class="category-card">
+                <div class="category-icon">🖼️</div>
+                <p class="category-name">תמונות</p>
+                <p class="category-formats">PNG, JPG, WEBP, GIF</p>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">📄</div>
+                <p class="category-name">טקסט</p>
+                <p class="category-formats">TXT, MD, HTML, JSON</p>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🎵</div>
+                <p class="category-name">אודיו</p>
+                <p class="category-formats">MP3, WAV, OGG</p>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">⚡</div>
+                <p class="category-name">מהיר</p>
+                <p class="category-formats">המרה מקומית בדפדפן</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const options = document.getElementById('options');
+        const formatGrid = document.getElementById('formatGrid');
+        const convertBtn = document.getElementById('convertBtn');
+        const result = document.getElementById('result');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        let selectedFile = null;
+        let selectedFormat = null;
+        let convertedBlob = null;
+
+        const formatCategories = {
+            image: {
+                formats: ['png', 'jpg', 'webp', 'gif'],
+                mimeTypes: {
+                    png: 'image/png',
+                    jpg: 'image/jpeg',
+                    webp: 'image/webp',
+                    gif: 'image/gif'
+                }
+            },
+            text: {
+                formats: ['txt', 'md', 'html', 'json'],
+                mimeTypes: {
+                    txt: 'text/plain',
+                    md: 'text/markdown',
+                    html: 'text/html',
+                    json: 'application/json'
+                }
+            },
+            audio: {
+                formats: ['mp3', 'wav', 'ogg'],
+                mimeTypes: {
+                    mp3: 'audio/mpeg',
+                    wav: 'audio/wav',
+                    ogg: 'audio/ogg'
+                }
+            }
+        };
+
+        function getFileCategory(file) {
+            if (file.type.startsWith('image/')) return 'image';
+            if (file.type.startsWith('text/') || file.type === 'application/json') return 'text';
+            if (file.type.startsWith('audio/')) return 'audio';
+            return null;
+        }
+
+        function getOriginalFormat(file) {
+            return file.name.split('.').pop().toLowerCase();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            const category = getFileCategory(file);
+            if (!category) {
+                alert('סוג קובץ לא נתמך');
+                return;
+            }
+
+            selectedFile = file;
+            selectedFormat = null;
+            convertedBlob = null;
+
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.add('active');
+
+            const originalFormat = getOriginalFormat(file);
+            const availableFormats = formatCategories[category].formats.filter(f => f !== originalFormat);
+
+            formatGrid.innerHTML = availableFormats.map(format => `
+                <button class="format-btn" data-format="${format}">${format.toUpperCase()}</button>
+            `).join('');
+
+            formatGrid.querySelectorAll('.format-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    formatGrid.querySelectorAll('.format-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    selectedFormat = btn.dataset.format;
+                    convertBtn.disabled = false;
+                });
+            });
+
+            options.classList.add('active');
+            result.classList.remove('active');
+            convertBtn.style.display = 'block';
+            convertBtn.disabled = true;
+        }
+
+        convertBtn.addEventListener('click', async () => {
+            if (!selectedFile || !selectedFormat) return;
+
+            convertBtn.textContent = 'ממיר...';
+            convertBtn.disabled = true;
+
+            try {
+                const category = getFileCategory(selectedFile);
+
+                if (category === 'image') {
+                    convertedBlob = await convertImage(selectedFile, selectedFormat);
+                } else if (category === 'text') {
+                    convertedBlob = await convertText(selectedFile, selectedFormat);
+                } else if (category === 'audio') {
+                    convertedBlob = await convertAudio(selectedFile, selectedFormat);
+                }
+
+                result.classList.add('active');
+                convertBtn.style.display = 'none';
+            } catch (err) {
+                alert('שגיאה בהמרה: ' + err.message);
+                convertBtn.textContent = 'המר עכשיו';
+                convertBtn.disabled = false;
+            }
+        });
+
+        async function convertImage(file, targetFormat) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+
+                img.onload = () => {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+
+                    const mimeType = formatCategories.image.mimeTypes[targetFormat];
+                    canvas.toBlob((blob) => {
+                        if (blob) resolve(blob);
+                        else reject(new Error('המרת תמונה נכשלה'));
+                    }, mimeType, 0.95);
+                };
+
+                img.onerror = () => reject(new Error('טעינת תמונה נכשלה'));
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        async function convertText(file, targetFormat) {
+            const text = await file.text();
+            const mimeType = formatCategories.text.mimeTypes[targetFormat];
+            return new Blob([text], { type: mimeType });
+        }
+
+        async function convertAudio(file, targetFormat) {
+            const arrayBuffer = await file.arrayBuffer();
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+
+            const mimeType = formatCategories.audio.mimeTypes[targetFormat];
+            const blob = await audioBufferToWav(audioBuffer);
+            return new Blob([blob], { type: mimeType });
+        }
+
+        function audioBufferToWav(buffer) {
+            const numChannels = buffer.numberOfChannels;
+            const sampleRate = buffer.sampleRate;
+            const format = 1;
+            const bitDepth = 16;
+            const bytesPerSample = bitDepth / 8;
+            const blockAlign = numChannels * bytesPerSample;
+            const dataLength = buffer.length * blockAlign;
+            const headerLength = 44;
+            const totalLength = headerLength + dataLength;
+
+            const arrayBuffer = new ArrayBuffer(totalLength);
+            const view = new DataView(arrayBuffer);
+
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, totalLength - 8, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, format, true);
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * blockAlign, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, bitDepth, true);
+            writeString(view, 36, 'data');
+            view.setUint32(40, dataLength, true);
+
+            const channels = [];
+            for (let i = 0; i < numChannels; i++) {
+                channels.push(buffer.getChannelData(i));
+            }
+
+            let offset = 44;
+            for (let i = 0; i < buffer.length; i++) {
+                for (let ch = 0; ch < numChannels; ch++) {
+                    const sample = Math.max(-1, Math.min(1, channels[ch][i]));
+                    view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+                    offset += 2;
+                }
+            }
+
+            return arrayBuffer;
+        }
+
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        }
+
+        downloadBtn.addEventListener('click', () => {
+            if (!convertedBlob || !selectedFile || !selectedFormat) return;
+
+            const originalName = selectedFile.name.split('.').slice(0, -1).join('.');
+            const url = URL.createObjectURL(convertedBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${originalName}.${selectedFormat}`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+    </script>
+</body>
+</html>

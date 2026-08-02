@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 הגרלה - N&R Developers</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <a href="../index.html" class="back-btn">← חזור לתיק עבודות</a>
+            <h1>🎯 הגרלה</h1>
+            <p class="subtitle">הכנס שמות, בחר שיטה, ותראה מי הזוכה!</p>
+        </header>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2>הכנס שמות</h2>
+                <textarea id="namesInput" placeholder="הכנס שם אחד לכל שורה...&#10;举例:&#10;דוד&#10;משה&#10;אברהם&#10;יעקב"></textarea>
+                <div class="names-count">מספר מועמדים: <span id="count">0</span></div>
+                
+                <div id="participantsList" class="participants-list hidden"></div>
+            </div>
+
+            <div class="method-section">
+                <h2>בחר שיטת הגרלה</h2>
+                <div class="method-buttons">
+                    <button class="method-btn active" data-method="wheel" onclick="selectMethod('wheel')">
+                        <span class="method-icon">🎡</span>
+                        <span class="method-name">גלגל מזל</span>
+                    </button>
+                    <button class="method-btn" data-method="dice" onclick="selectMethod('dice')">
+                        <span class="method-icon">🎲</span>
+                        <span class="method-name">קוביה</span>
+                        <span class="method-limit">עד 6</span>
+                    </button>
+                    <button class="method-btn" data-method="number" onclick="selectMethod('number')">
+                        <span class="method-icon">🎯</span>
+                        <span class="method-name">הכי קרוב מנצח</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="numberSetup" class="number-setup hidden">
+                <h2>🎯 הכי קרוב מנצח!</h2>
+                <p class="setup-instruction">הגדר טווח מספרים, כל אחד בוחר מספר, המספר האקראי ייקבע והמנצח הוא הקרוב ביותר!</p>
+                
+                <div class="range-setup">
+                    <label>טווח מספרים:</label>
+                    <input type="number" id="rangeFrom" value="1" min="0" placeholder="מאת">
+                    <span>עד</span>
+                    <input type="number" id="rangeTo" value="100" min="1" placeholder="עד">
+                </div>
+                
+                <div id="numberInputs" class="number-inputs"></div>
+                <div id="numberError" class="number-error hidden">יש מספרים כפולים! כל אחד חייב מספר ייחודי.</div>
+            </div>
+
+            <button id="drawBtn" class="draw-btn" onclick="startDraw()">
+                <span>🎰</span> בצע הגרלה!
+            </button>
+
+            <div id="resultSection" class="result-section hidden">
+                <div id="wheelContainer" class="wheel-container hidden">
+                    <canvas id="wheelCanvas" width="400" height="400"></canvas>
+                </div>
+
+                <div id="diceContainer" class="dice-container hidden">
+                    <div class="dice" id="dice">🎲</div>
+                </div>
+
+                <div id="numberContainer" class="number-container hidden">
+                    <div class="drawn-number-label">המספר שנמשך:</div>
+                    <div class="number-display" id="numberDisplay">0</div>
+                </div>
+
+                <div id="distancesContainer" class="distances-container hidden">
+                    <h3>📊 המרחקים:</h3>
+                    <div id="distancesList"></div>
+                </div>
+
+                <div id="winnerSection" class="winner-section hidden">
+                    <div class="winner-crown">👑</div>
+                    <h2 class="winner-title">ההזוכה הוא:</h2>
+                    <div class="winner-name" id="winnerName"></div>
+                    <div class="winner-details" id="winnerDetails"></div>
+                    <button class="restart-btn" onclick="resetDraw()">🔄 הגרלה נוספת</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

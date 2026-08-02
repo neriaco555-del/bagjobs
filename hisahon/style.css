@@ -1,0 +1,588 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #0a0a1a;
+    color: #fff;
+    min-height: 100vh;
+}
+
+#app {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    padding: 30px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 25px;
+}
+
+.back-btn {
+    display: inline-block;
+    color: #00d2d3;
+    text-decoration: none;
+    font-size: 0.95rem;
+    margin-bottom: 15px;
+    transition: opacity 0.3s;
+}
+
+.back-btn:hover {
+    opacity: 0.8;
+}
+
+h1 {
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #ffd700, #ff6b6b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #7f8c9b;
+    font-size: 1.1rem;
+}
+
+h2 {
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+h3 {
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    color: #aaa;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.tab {
+    flex: 1;
+    min-width: 100px;
+    padding: 15px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    color: #7f8c9b;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: inherit;
+}
+
+.tab:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+}
+
+.tab.active {
+    background: linear-gradient(135deg, #ffd700, #ff6b6b);
+    border-color: transparent;
+    color: #fff;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #aaa;
+    font-size: 0.95rem;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 15px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 1.2rem;
+    font-family: inherit;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: #ffd700;
+}
+
+.expenses-section {
+    margin-top: 25px;
+}
+
+.expense-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.expense-icon {
+    font-size: 1.3rem;
+    width: 35px;
+    text-align: center;
+}
+
+.expense-name {
+    flex: 1;
+    font-size: 0.95rem;
+    color: #ccc;
+}
+
+.expense-item input {
+    width: 120px;
+    padding: 10px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 1rem;
+    text-align: left;
+    font-family: inherit;
+}
+
+.expense-item input:focus {
+    outline: none;
+    border-color: #ff6b6b;
+}
+
+.savings-rate-section {
+    margin-top: 25px;
+    padding: 20px;
+    background: rgba(255,215,0,0.05);
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 12px;
+}
+
+.slider-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.slider-container input[type="range"] {
+    flex: 1;
+    height: 8px;
+    -webkit-appearance: none;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    outline: none;
+}
+
+.slider-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    background: #ffd700;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(255,215,0,0.5);
+}
+
+.slider-value {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #ffd700;
+    min-width: 50px;
+    text-align: center;
+}
+
+.savings-amount {
+    text-align: center;
+    font-size: 1.1rem;
+    color: #aaa;
+}
+
+.savings-amount strong {
+    color: #ffd700;
+    font-size: 1.3rem;
+}
+
+.results-card {
+    background: linear-gradient(135deg, rgba(255,215,0,0.05), rgba(255,107,107,0.05));
+    border-color: rgba(255,215,0,0.2);
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.result-item {
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.result-item.income {
+    background: rgba(0,210,211,0.1);
+    border: 1px solid rgba(0,210,211,0.2);
+}
+
+.result-item.expense {
+    background: rgba(255,107,107,0.1);
+    border: 1px solid rgba(255,107,107,0.2);
+}
+
+.result-item.savings {
+    background: rgba(255,215,0,0.1);
+    border: 1px solid rgba(255,215,0,0.2);
+}
+
+.result-item.balance {
+    background: rgba(56,239,125,0.1);
+    border: 1px solid rgba(56,239,125,0.2);
+}
+
+.result-label {
+    display: block;
+    font-size: 0.9rem;
+    color: #aaa;
+    margin-bottom: 8px;
+}
+
+.result-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.income .result-value { color: #00d2d3; }
+.expense .result-value { color: #ff6b6b; }
+.savings .result-value { color: #ffd700; }
+.balance .result-value { color: #38ef7d; }
+
+.chart-section {
+    margin-bottom: 30px;
+}
+
+.chart-section canvas {
+    display: block;
+    margin: 0 auto 20px;
+}
+
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #aaa;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.projection-section h3 {
+    margin-bottom: 20px;
+}
+
+.projection-inputs {
+    margin-bottom: 20px;
+}
+
+.projection-results {
+    display: grid;
+    gap: 10px;
+}
+
+.projection-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+}
+
+.projection-item.highlight {
+    background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,107,107,0.1));
+    border: 1px solid rgba(255,215,0,0.3);
+}
+
+.projection-period {
+    color: #aaa;
+}
+
+.projection-amount {
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #ffd700;
+}
+
+.section-desc {
+    color: #7f8c9b;
+    margin-bottom: 20px;
+}
+
+.goals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.goal-card {
+    padding: 20px;
+    background: rgba(0,0,0,0.2);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.goal-card:hover {
+    border-color: #ffd700;
+    background: rgba(255,215,0,0.1);
+    transform: translateY(-3px);
+}
+
+.goal-card.selected {
+    border-color: #ffd700;
+    background: rgba(255,215,0,0.15);
+}
+
+.goal-icon {
+    display: block;
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.goal-name {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.goal-amount {
+    display: block;
+    font-size: 0.85rem;
+    color: #ffd700;
+}
+
+.custom-goal {
+    padding: 20px;
+    background: rgba(255,215,0,0.05);
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.custom-goal.hidden {
+    display: none;
+}
+
+.custom-goal label {
+    display: block;
+    margin-bottom: 10px;
+    color: #aaa;
+}
+
+.custom-goal input {
+    width: 100%;
+    padding: 15px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 1.2rem;
+    font-family: inherit;
+}
+
+.custom-goal input:focus {
+    outline: none;
+    border-color: #ffd700;
+}
+
+.goal-result {
+    margin-top: 20px;
+}
+
+.goal-result.hidden {
+    display: none;
+}
+
+.goal-result-card {
+    padding: 30px;
+    background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,107,107,0.1));
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 16px;
+    text-align: center;
+}
+
+.goal-result-card h3 {
+    color: #fff;
+    margin-bottom: 15px;
+}
+
+.goal-amount-display {
+    font-size: 3rem;
+    font-weight: 900;
+    color: #ffd700;
+    margin-bottom: 20px;
+}
+
+.goal-time {
+    margin-bottom: 20px;
+}
+
+.goal-time-label {
+    display: block;
+    color: #aaa;
+    margin-bottom: 10px;
+}
+
+.goal-time-value {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #38ef7d;
+}
+
+.progress-bar {
+    height: 12px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ffd700, #38ef7d);
+    border-radius: 6px;
+    transition: width 0.5s ease;
+    width: 0%;
+}
+
+.progress-text {
+    font-size: 0.9rem;
+    color: #aaa;
+}
+
+.tips-list {
+    display: grid;
+    gap: 15px;
+}
+
+.tip-card {
+    display: flex;
+    gap: 15px;
+    padding: 20px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.3s;
+}
+
+.tip-card:hover {
+    border-color: rgba(255,215,0,0.3);
+    background: rgba(255,215,0,0.05);
+}
+
+.tip-number {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ffd700, #ff6b6b);
+    color: #fff;
+    border-radius: 50%;
+    font-weight: bold;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.tip-content h4 {
+    margin-bottom: 8px;
+    color: #fff;
+    font-size: 1.1rem;
+}
+
+.tip-content p {
+    color: #aaa;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+    h1 {
+        font-size: 1.8rem;
+    }
+    .result-grid {
+        grid-template-columns: 1fr;
+    }
+    .goals-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .expense-item {
+        flex-wrap: wrap;
+    }
+    .expense-name {
+        width: 100%;
+        order: 2;
+    }
+    .expense-item input {
+        order: 3;
+        width: 100%;
+    }
+}

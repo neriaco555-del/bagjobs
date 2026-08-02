@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💰 חיסכון חכם - N&R Developers</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <a href="../index.html" class="back-btn">← חזור לתיק עבודות</a>
+            <h1>💰 חיסכון חכם</h1>
+            <p class="subtitle">תתכנן את העתיד הכלכלי שלך</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('calculator')">📊 מחשבון</button>
+            <button class="tab" onclick="switchTab('goals')">🎯 יעדים</button>
+            <button class="tab" onclick="switchTab('tips')">💡 טיפים</button>
+        </div>
+
+        <div id="calculatorTab" class="tab-content active">
+            <div class="card">
+                <h2>💼 ההכנסות וההוצאות שלך</h2>
+                
+                <div class="input-group">
+                    <label>הכנסה חודשית נטו (₪)</label>
+                    <input type="number" id="monthlyIncome" value="10000" oninput="calculate()">
+                </div>
+
+                <div class="expenses-section">
+                    <h3>📋 הוצאות חודשיות</h3>
+                    
+                    <div class="expense-item">
+                        <span class="expense-icon">🏠</span>
+                        <span class="expense-name">שכירות / משכנתא</span>
+                        <input type="number" id="rent" value="3000" oninput="calculate()">
+                    </div>
+                    
+                    <div class="expense-item">
+                        <span class="expense-icon">🛒</span>
+                        <span class="expense-name">מזון וקניות</span>
+                        <input type="number" id="food" value="1500" oninput="calculate()">
+                    </div>
+                    
+                    <div class="expense-item">
+                        <span class="expense-icon">🚗</span>
+                        <span class="expense-name">תחבורה ודלק</span>
+                        <input type="number" id="transport" value="800" oninput="calculate()">
+                    </div>
+                    
+                    <div class="expense-item">
+                        <span class="expense-icon">📱</span>
+                        <span class="expense-name">תקשורת ומנויים</span>
+                        <input type="number" id="phone" value="300" oninput="calculate()">
+                    </div>
+                    
+                    <div class="expense-item">
+                        <span class="expense-icon">🎮</span>
+                        <span class="expense-name">בילויים ופנאי</span>
+                        <input type="number" id="entertainment" value="1000" oninput="calculate()">
+                    </div>
+                    
+                    <div class="expense-item">
+                        <span class="expense-icon">⚡</span>
+                        <span class="expense-name">חשבונות (מים, חשמל, גז)</span>
+                        <input type="number" id="bills" value="500" oninput="calculate()">
+                    </div>
+                    
+                    <div class="expense-item">
+                        <span class="expense-icon">🏥</span>
+                        <span class="expense-name">ביטוחים ובריאות</span>
+                        <input type="number" id="insurance" value="400" oninput="calculate()">
+                    </div>
+                    
+                    <div class="expense-item">
+                        <span class="expense-icon">🎓</span>
+                        <span class="expense-name">לימודים</span>
+                        <input type="number" id="education" value="0" oninput="calculate()">
+                    </div>
+                    
+                    <div class="expense-item">
+                        <span class="expense-icon">📦</span>
+                        <span class="expense-name">הוצאות נוספות</span>
+                        <input type="number" id="other" value="500" oninput="calculate()">
+                    </div>
+                </div>
+
+                <div class="savings-rate-section">
+                    <h3>🎯 יעד חיסכון חודשי</h3>
+                    <div class="slider-container">
+                        <input type="range" id="savingsRate" min="0" max="50" value="20" oninput="calculate()">
+                        <span class="slider-value" id="savingsRateValue">20%</span>
+                    </div>
+                    <div class="savings-amount">
+                        סכום חיסכון חודשי: <strong id="monthlySavings">₪0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card results-card">
+                <h2>📈 תוצאות</h2>
+                
+                <div class="result-grid">
+                    <div class="result-item income">
+                        <span class="result-label">הכנסה</span>
+                        <span class="result-value" id="resultIncome">₪10,000</span>
+                    </div>
+                    
+                    <div class="result-item expense">
+                        <span class="result-label">הוצאות</span>
+                        <span class="result-value" id="resultExpenses">₪8,000</span>
+                    </div>
+                    
+                    <div class="result-item savings">
+                        <span class="result-label">חיסכון</span>
+                        <span class="result-value" id="resultSavings">₪2,000</span>
+                    </div>
+                    
+                    <div class="result-item balance">
+                        <span class="result-label">יתרה חודשית</span>
+                        <span class="result-value" id="resultBalance">₪2,000</span>
+                    </div>
+                </div>
+
+                <div class="chart-section">
+                    <h3>📊 התפלגות הוצאות</h3>
+                    <canvas id="expenseChart" width="300" height="300"></canvas>
+                    <div id="chartLegend" class="chart-legend"></div>
+                </div>
+
+                <div class="projection-section">
+                    <h3>🔮 תחזית חיסכון</h3>
+                    <div class="projection-inputs">
+                        <div class="input-group">
+                            <label>יעד חיסכון (₪)</label>
+                            <input type="number" id="savingsGoal" value="50000" oninput="calculate()">
+                        </div>
+                    </div>
+                    
+                    <div class="projection-results">
+                        <div class="projection-item">
+                            <span class="projection-period">לאחר חודש</span>
+                            <span class="projection-amount" id="proj1Month">₪0</span>
+                        </div>
+                        <div class="projection-item">
+                            <span class="projection-period">לאחר 3 חודשים</span>
+                            <span class="projection-amount" id="proj3Months">₪0</span>
+                        </div>
+                        <div class="projection-item">
+                            <span class="projection-period">לאחר 6 חודשים</span>
+                            <span class="projection-amount" id="proj6Months">₪0</span>
+                        </div>
+                        <div class="projection-item">
+                            <span class="projection-period">לאחר שנה</span>
+                            <span class="projection-amount" id="proj1Year">₪0</span>
+                        </div>
+                        <div class="projection-item highlight">
+                            <span class="projection-period">⏱️ זמן להשגת היעד</span>
+                            <span class="projection-amount" id="projGoalTime">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="goalsTab" class="tab-content">
+            <div class="card">
+                <h2>🎯 יעדי חיסכון</h2>
+                <p class="section-desc">בחר יעד חיסכון וגלה כמה זמן ייקח לך להשיג אותו</p>
+                
+                <div class="goals-grid">
+                    <div class="goal-card" onclick="selectGoal(5000, 'חופשה')">
+                        <span class="goal-icon">✈️</span>
+                        <span class="goal-name">חופשה</span>
+                        <span class="goal-amount">₪5,000</span>
+                    </div>
+                    
+                    <div class="goal-card" onclick="selectGoal(30000, 'רכב')">
+                        <span class="goal-icon">🚗</span>
+                        <span class="goal-name">רכב</span>
+                        <span class="goal-amount">₪30,000</span>
+                    </div>
+                    
+                    <div class="goal-card" onclick="selectGoal(100000, 'מקדמה לדירה')">
+                        <span class="goal-icon">🏠</span>
+                        <span class="goal-name">מקדמה לדירה</span>
+                        <span class="goal-amount">₪100,000</span>
+                    </div>
+                    
+                    <div class="goal-card" onclick="selectGoal(20000, 'לימודים')">
+                        <span class="goal-icon">🎓</span>
+                        <span class="goal-name">לימודים</span>
+                        <span class="goal-amount">₪20,000</span>
+                    </div>
+                    
+                    <div class="goal-card" onclick="selectGoal(50000, 'קרן חירום')">
+                        <span class="goal-icon">🛡️</span>
+                        <span class="goal-name">קרן חירום</span>
+                        <span class="goal-amount">₪50,000</span>
+                    </div>
+                    
+                    <div class="goal-card" onclick="selectGoal(15000, 'חתונה')">
+                        <span class="goal-icon">💒</span>
+                        <span class="goal-name">חתונה</span>
+                        <span class="goal-amount">₪15,000</span>
+                    </div>
+                    
+                    <div class="goal-card" onclick="selectGoal(200000, 'פנסיה')">
+                        <span class="goal-icon">🏖️</span>
+                        <span class="goal-name">פנסיה</span>
+                        <span class="goal-amount">₪200,000</span>
+                    </div>
+                    
+                    <div class="goal-card" onclick="selectGoal(null, 'מותאם אישית')">
+                        <span class="goal-icon">✏️</span>
+                        <span class="goal-name">מותאם אישית</span>
+                        <span class="goal-amount">הכנס סכום</span>
+                    </div>
+                </div>
+
+                <div id="customGoalInput" class="custom-goal hidden">
+                    <label>הכנס סכום יעד (₪)</label>
+                    <input type="number" id="customGoalAmount" placeholder="למשל: 75000" oninput="updateGoalTime()">
+                </div>
+
+                <div id="goalResult" class="goal-result hidden">
+                    <div class="goal-result-card">
+                        <h3>🎯 היעד שלך: <span id="goalName">-</span></h3>
+                        <div class="goal-amount-display">₪<span id="goalAmount">0</span></div>
+                        <div class="goal-time">
+                            <span class="goal-time-label">⏱️ זמן משוער להשגת היעד:</span>
+                            <span class="goal-time-value" id="goalTime">-</span>
+                        </div>
+                        <div class="goal-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="goalProgress"></div>
+                            </div>
+                            <span class="progress-text" id="goalProgressText">0% מהיעד</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tipsTab" class="tab-content">
+            <div class="card">
+                <h2>💡 טיפים לחיסכון חכם</h2>
+                
+                <div class="tips-list">
+                    <div class="tip-card">
+                        <span class="tip-number">1</span>
+                        <div class="tip-content">
+                            <h4>📊 עקוב אחרי ההוצאות</h4>
+                            <p>רשום כל הוצאה, גם הקטנה ביותר. מחקרים מראים שאנשים שעוקבים אחרי ההוצאות חוסכים עד 15% יותר.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <span class="tip-number">2</span>
+                        <div class="tip-content">
+                            <h4>🏦 חיסכון אוטומטי</h4>
+                            <p>הגדר העברה אוטומטית לחשבון חיסכון בכל תאריך קבלת המשכורת. מה שלא רואים, לא מבזבזים.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <span class="tip-number">3</span>
+                        <div class="tip-content">
+                            <h4>🎯 כלל 24 שעות</h4>
+                            <p>לפני רכישה לא מתוכננת, חכה 24 שעות. אם אחרי יום אתה עדיין רוצה את זה, קנה.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <span class="tip-number">4</span>
+                        <div class="tip-content">
+                            <h4>💰 חסוך מההעלאה</h4>
+                            <p>כשאתה מקבל העלאה, חסוך 50% ממנה. ככה אתה משפר את איכות החיים וגם חוסך יותר.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <span class="tip-number">5</span>
+                        <div class="tip-content">
+                            <h4>🏷️ השתמש ברשימות קניות</h4>
+                            <p>תכנן את הקניות מראש והיצמד לרשימה. זה מפחית קניות אימפולסיביות ב-30%.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <span class="tip-number">6</span>
+                        <div class="tip-content">
+                            <h4>🔄 בדוק מנויים</h4>
+                            <p review">בדוק את כל המנויים שלך כל 3 חודשים. בטל את מה שאתה לא משתמש בו.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <span class="tip-number">7</span>
+                        <div class="tip-content">
+                            <h4>🍳 בשל בבית</h4>
+                            <p>בישול ביתי חוסך עד 60% לעומת אוכל מוכן. תכנן ארוחות שבועיות.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <span class="tip-number">8</span>
+                        <div class="tip-content">
+                            <h4>🎯 כלל 50/30/20</h4>
+                            <p>50% להוצאות הכרחיות, 30% לרצונות, 20% לחיסכון. זו התחלה מצוינת.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <span class="tip-number">9</span>
+                        <div class="tip-content">
+                            <h4>📱 השווה מחירים</h4>
+                            <p>לפני כל רכישה גדולה, השווה מחירים ב-3 מקומות לפחות. חיסכון של דקות יכול להיות מאות שקלים.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <span class="tip-number">10</span>
+                        <div class="tip-content">
+                            <h4>🏆 הפעל את החיסכון</h4>
+                            <p>放置 את הכסף בחשבון חיסכון עם ריבית. אפילו ריבית נמוכה=create ריבית דריבית עם הזמן.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

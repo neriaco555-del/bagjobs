@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neria & Roee Developers - תיק עבודות</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-logo img {
+            height: 100px;
+        }
+
+        .nav-logo span {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .btn-contact {
+            padding: 12px 28px;
+            background: #1a1a2e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Heebo', sans-serif;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-contact:hover {
+            background: #00d2d3;
+            border-color: #00d2d3;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 160px 60px 80px;
+            position: relative;
+            background: #0a0a0a;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: #7c3aed;
+            color: #fff;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: 6rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 25px;
+            letter-spacing: -2px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: #7f8c9b;
+            max-width: 600px;
+            line-height: 1.8;
+            font-weight: 400;
+        }
+
+        /* Projects Grid */
+        .projects-section {
+            padding: 0 40px 80px;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .project-card {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 16/10;
+            cursor: pointer;
+            transition: transform 0.4s ease;
+        }
+
+        .project-card:hover {
+            transform: scale(1.02);
+        }
+
+        .project-bg {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+        }
+
+        .project-bg.planes {
+            background: linear-gradient(135deg, #1a1a4e 0%, #2d1b69 50%, #1a1a4e 100%);
+        }
+
+        .project-bg.snake {
+            background: linear-gradient(135deg, #0d3b2e 0%, #1a5c47 50%, #0d3b2e 100%);
+        }
+
+        .project-bg.hagrala {
+            background: linear-gradient(135deg, #3b1a4e 0%, #5c2d69 50%, #3b1a4e 100%);
+        }
+
+        .project-bg.hisahon {
+            background: linear-gradient(135deg, #1a3b4e 0%, #2d5c69 50%, #1a3b4e 100%);
+        }
+
+        .project-bg.calendar {
+            background: linear-gradient(135deg, #2d1b69 0%, #1a1a4e 50%, #2d1b69 100%);
+        }
+
+        .project-bg.quiz {
+            background: linear-gradient(135deg, #4a1942 0%, #2c003e 50%, #4a1942 100%);
+        }
+
+        .project-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 30px;
+        }
+
+        .project-tag {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .tag-new {
+            background: #22c55e;
+            color: #000;
+        }
+
+        .project-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .project-card:first-child .project-name {
+            font-size: 2rem;
+        }
+
+        .project-desc {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 15px;
+        }
+
+        .project-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: gap 0.3s;
+        }
+
+        .project-link:hover {
+            gap: 12px;
+        }
+
+        .project-link svg {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.3s;
+        }
+
+        .project-link:hover svg {
+            transform: translateX(-4px);
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 60px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .footer-logo img {
+            height: 70px;
+        }
+
+        .footer-text {
+            color: #4a5568;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 1024px) {
+            .hero h1 {
+                font-size: 4rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 15px 20px;
+            }
+
+            .hero {
+                padding: 120px 20px 60px;
+            }
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            .projects-section {
+                padding: 0 20px 60px;
+            }
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+            footer {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-logo">
+            <img src="image-1b514f28-d601-4a31-8860-9f80624638d2-0.png" alt="N&R">
+        </div>
+        <a href="https://wa.me/972555655217" target="_blank" class="btn-contact">צור קשר</a>
+    </nav>
+
+    <section class="hero">
+        <span class="hero-badge">PORTFOLIO</span>
+        <h1>העבודות שלנו</h1>
+        <p class="hero-subtitle">תיק העבודות שלנו הוא לא רק הצגה של הפרויקטים שעברו – זו הבטחה למה שאנחנו מסוגלים להשיג בשבילכם.</p>
+    </section>
+
+    <section class="projects-section">
+        <div class="projects-grid">
+            <div class="project-card" onclick="location.href='planes/index.html'">
+                <div class="project-bg planes">✈️</div>
+                <div class="project-overlay">
+                    <span class="project-tag tag-new">מוכן</span>
+                    <h3 class="project-name">משחק מטוסים</h3>
+                    <p class="project-desc">משחק אקשן עם מטוסים, אויבים ונקודות</p>
+                    <a href="planes/index.html" class="project-link">
+                        צפה בפרויקט
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="project-card" onclick="location.href='snake/index.html'">
+                <div class="project-bg snake">🐍</div>
+                <div class="project-overlay">
+                    <span class="project-tag tag-new">מוכן</span>
+                    <h3 class="project-name">סנייק</h3>
+                    <p class="project-desc">המשחק הקלאסי</p>
+                    <a href="snake/index.html" class="project-link">
+                        צפה בפרויקט
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="project-card" onclick="location.href='hagrala/index.html'">
+                <div class="project-bg hagrala">🎯</div>
+                <div class="project-overlay">
+                    <span class="project-tag tag-new">מוכן</span>
+                    <h3 class="project-name">הגרלה</h3>
+                    <p class="project-desc">הגרלות עם גלגל, קוביה ומספרים</p>
+                    <a href="hagrala/index.html" class="project-link">
+                        צפה בפרויקט
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="project-card" onclick="location.href='hisahon/index.html'">
+                <div class="project-bg hisahon">💰</div>
+                <div class="project-overlay">
+                    <span class="project-tag tag-new">מוכן</span>
+                    <h3 class="project-name">חיסכון חכם</h3>
+                    <p class="project-desc">מחשבון חיסכון ויעדים פיננסיים</p>
+                    <a href="hisahon/index.html" class="project-link">
+                        צפה בפרויקט
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="project-card" onclick="location.href='calendar/index.html'">
+                <div class="project-bg calendar">📅</div>
+                <div class="project-overlay">
+                    <span class="project-tag tag-new">מוכן</span>
+                    <h3 class="project-name">לוח שנה</h3>
+                    <p class="project-desc">לוח עברי ולועזי עם זמני שבת, זריחה ושקיעה</p>
+                    <a href="calendar/index.html" class="project-link">
+                        צפה בפרויקט
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="project-card" onclick="location.href='quiz/index.html'">
+                <div class="project-bg quiz">🎯</div>
+                <div class="project-overlay">
+                    <span class="project-tag tag-new">מוכן</span>
+                    <h3 class="project-name">בורר חידונים</h3>
+                    <p class="project-desc">צור חידונים מותאמים אישית עם רקעים, אפקטים ומעברים</p>
+                    <a href="quiz/index.html" class="project-link">
+                        צפה בפרויקט
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="project-card" onclick="location.href='geometry-dash/index.html'">
+                <div class="project-bg" style="background: linear-gradient(135deg, #1a4a7a 0%, #0d2d4a 100%);">🎲</div>
+                <div class="project-overlay">
+                    <span class="project-tag tag-new">מוכן</span>
+                    <h3 class="project-name">Geometry Dash</h3>
+                    <p class="project-desc">משחק קוביה קופצת עם מכשולים ומוזיקה</p>
+                    <a href="geometry-dash/index.html" class="project-link">
+                        צפה בפרויקט
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="project-card" onclick="location.href='file-converter/index.html'">
+                <div class="project-bg" style="background: linear-gradient(135deg, #4a1a6a 0%, #2d1b4a 100%);">🔄</div>
+                <div class="project-overlay">
+                    <span class="project-tag tag-new">מוכן</span>
+                    <h3 class="project-name">ממיר קבצים</h3>
+                    <p class="project-desc">המרת תמונות, טקסט ואודיו בקלות</p>
+                    <a href="file-converter/index.html" class="project-link">
+                        צפה בפרויקט
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">
+            <img src="image-1b514f28-d601-4a31-8860-9f80624638d2-0.png" alt="N&R">
+        </div>
+        <p class="footer-text">© 2026 Neria & Roee Developers. כל הזכויות שמורות.</p>
+    </footer>
+</body>
+</html>
