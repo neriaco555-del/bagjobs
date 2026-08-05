@@ -250,6 +250,41 @@
             box-shadow: 0 10px 30px rgba(34, 197, 94, 0.4);
         }
 
+        .progress-bar {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .progress-bar.active {
+            display: block;
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .progress-text {
+            margin-top: 10px;
+            text-align: center;
+            color: #7f8c9b;
+            font-size: 0.9rem;
+        }
+
         .categories {
             margin-top: 40px;
             display: grid;
@@ -310,15 +345,15 @@
         </a>
 
         <h1>ממיר קבצים</h1>
-        <p class="subtitle">המר קבצים בקלות - תמונות, מסמכים ועוד</p>
+        <p class="subtitle">המר קבצים בקלות - תמונות, וידאו, מסמכים ועוד</p>
 
         <div class="converter-box">
             <div class="upload-zone" id="uploadZone">
                 <div class="upload-icon">📁</div>
                 <p class="upload-text">גרור קבצים לכאן או לחץ לבחירה</p>
-                <p class="upload-subtext">תומך בתמונות (PNG, JPG, WEBP, GIF), מסמכי טקסט, וקבצי אודיו</p>
+                <p class="upload-subtext">תומך בתמונות, וידאו (MP4, WebM, AVI), מסמכי טקסט, ואודיו</p>
             </div>
-            <input type="file" id="fileInput" accept="image/*,.txt,.md,.html,.json,.csv,.mp3,.wav,.ogg">
+            <input type="file" id="fileInput" accept="image/*,video/*,.txt,.md,.html,.json,.csv,.mp3,.wav,.ogg">
 
             <div class="file-info" id="fileInfo">
                 <p class="file-name" id="fileName"></p>
@@ -333,6 +368,13 @@
             </div>
 
             <button class="convert-btn" id="convertBtn" disabled>המר עכשיו</button>
+
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-container">
+                    <div class="progress-fill" id="progressFill">0%</div>
+                </div>
+                <p class="progress-text" id="progressText">מכין המרה...</p>
+            </div>
 
             <div class="result" id="result">
                 <div class="result-icon">✅</div>
@@ -353,6 +395,11 @@
                 <p class="category-formats">PNG, JPG, WEBP, GIF</p>
             </div>
             <div class="category-card">
+                <div class="category-icon">🎬</div>
+                <p class="category-name">וידאו</p>
+                <p class="category-formats">MP4, WebM, AVI</p>
+            </div>
+            <div class="category-card">
                 <div class="category-icon">📄</div>
                 <p class="category-name">טקסט</p>
                 <p class="category-formats">TXT, MD, HTML, JSON</p>
@@ -361,11 +408,6 @@
                 <div class="category-icon">🎵</div>
                 <p class="category-name">אודיו</p>
                 <p class="category-formats">MP3, WAV, OGG</p>
-            </div>
-            <div class="category-card">
-                <div class="category-icon">⚡</div>
-                <p class="category-name">מהיר</p>
-                <p class="category-formats">המרה מקומית בדפדפן</p>
             </div>
         </div>
     </div>
@@ -379,6 +421,9 @@
         const options = document.getElementById('options');
         const formatGrid = document.getElementById('formatGrid');
         const convertBtn = document.getElementById('convertBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
         const result = document.getElementById('result');
         const downloadBtn = document.getElementById('downloadBtn');
 
@@ -394,6 +439,14 @@
                     jpg: 'image/jpeg',
                     webp: 'image/webp',
                     gif: 'image/gif'
+                }
+            },
+            video: {
+                formats: ['mp4', 'webm', 'avi'],
+                mimeTypes: {
+                    mp4: 'video/mp4',
+                    webm: 'video/webm',
+                    avi: 'video/x-msvideo'
                 }
             },
             text: {
@@ -417,6 +470,7 @@
 
         function getFileCategory(file) {
             if (file.type.startsWith('image/')) return 'image';
+            if (file.type.startsWith('video/')) return 'video';
             if (file.type.startsWith('text/') || file.type === 'application/json') return 'text';
             if (file.type.startsWith('audio/')) return 'audio';
             return null;
@@ -499,24 +553,31 @@
 
             convertBtn.textContent = 'ממיר...';
             convertBtn.disabled = true;
+            progressBar.classList.add('active');
+            progressFill.style.width = '0%';
+            progressText.textContent = 'מכין המרה...';
 
             try {
                 const category = getFileCategory(selectedFile);
 
                 if (category === 'image') {
                     convertedBlob = await convertImage(selectedFile, selectedFormat);
+                } else if (category === 'video') {
+                    convertedBlob = await convertVideo(selectedFile, selectedFormat);
                 } else if (category === 'text') {
                     convertedBlob = await convertText(selectedFile, selectedFormat);
                 } else if (category === 'audio') {
                     convertedBlob = await convertAudio(selectedFile, selectedFormat);
                 }
 
+                progressBar.classList.remove('active');
                 result.classList.add('active');
                 convertBtn.style.display = 'none';
             } catch (err) {
                 alert('שגיאה בהמרה: ' + err.message);
                 convertBtn.textContent = 'המר עכשיו';
                 convertBtn.disabled = false;
+                progressBar.classList.remove('active');
             }
         });
 
@@ -540,6 +601,74 @@
 
                 img.onerror = () => reject(new Error('טעינת תמונה נכשלה'));
                 img.src = URL.createObjectURL(file);
+            });
+        }
+
+        async function convertVideo(file, targetFormat) {
+            return new Promise((resolve, reject) => {
+                const video = document.createElement('video');
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                video.muted = true;
+                video.playsInline = true;
+
+                video.onloadedmetadata = async () => {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+
+                    const mimeType = formatCategories.video.mimeTypes[targetFormat];
+                    const stream = canvas.captureStream(30);
+                    
+                    const mediaRecorder = new MediaRecorder(stream, {
+                        mimeType: mimeType,
+                        videoBitsPerSecond: 5000000
+                    });
+
+                    const chunks = [];
+                    mediaRecorder.ondataavailable = (e) => {
+                        if (e.data.size > 0) chunks.push(e.data);
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        const blob = new Blob(chunks, { type: mimeType });
+                        resolve(blob);
+                    };
+
+                    mediaRecorder.onerror = (e) => {
+                        reject(new Error('המרת וידאו נכשלה'));
+                    };
+
+                    mediaRecorder.start();
+
+                    const duration = video.duration;
+                    const frameInterval = 1 / 30;
+                    let currentTime = 0;
+
+                    function drawFrame() {
+                        if (currentTime >= duration) {
+                            mediaRecorder.stop();
+                            return;
+                        }
+
+                        video.currentTime = currentTime;
+                        video.onseeked = () => {
+                            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                            const progress = Math.min(100, Math.round((currentTime / duration) * 100));
+                            progressFill.style.width = progress + '%';
+                            progressFill.textContent = progress + '%';
+                            progressText.textContent = `ממיר... ${progress}%`;
+                            currentTime += frameInterval;
+                            requestAnimationFrame(drawFrame);
+                        };
+                    }
+
+                    video.play();
+                    drawFrame();
+                };
+
+                video.onerror = () => reject(new Error('טעינת וידאו נכשלה'));
+                video.src = URL.createObjectURL(file);
             });
         }
 
