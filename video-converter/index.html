@@ -671,10 +671,12 @@
             progressBar.textContent = '0%';
             progressText.textContent = 'טוען סרטון...';
 
+            let audioCtx = null;
+
             try {
                 const video = document.createElement('video');
-                video.muted = true;
                 video.playsInline = true;
+                video.muted = true;
 
                 await new Promise((resolve, reject) => {
                     video.onloadedmetadata = resolve;
@@ -683,9 +685,6 @@
                 });
 
                 const duration = video.duration;
-                const sourceWidth = video.videoWidth;
-                const sourceHeight = video.videoHeight;
-
                 const targetWidth = selectedModel.width;
                 const targetHeight = selectedModel.height;
                 const targetFps = selectedModel.fps;
@@ -695,17 +694,28 @@
                 canvas.height = targetHeight;
                 const ctx = canvas.getContext('2d');
 
-                const stream = canvas.captureStream(0);
-                const videoTrack = stream.getVideoTracks()[0];
+                const canvasStream = canvas.captureStream(targetFps);
+                const videoTrack = canvasStream.getVideoTracks()[0];
 
-                if (videoTrack && videoTrack.applyConstraints) {
-                    try {
-                        await videoTrack.applyConstraints({ frameRate: targetFps });
-                    } catch(e) {}
+                audioCtx = new AudioContext();
+                const source = audioCtx.createMediaElementSource(video);
+                const audioDest = audioCtx.createMediaStreamDestination();
+                source.connect(audioDest);
+
+                const combinedStream = new MediaStream([
+                    videoTrack,
+                    ...audioDest.stream.getAudioTracks()
+                ]);
+
+                let mimeType = 'video/webm;codecs=vp8,opus';
+                if (!MediaRecorder.isTypeSupported(mimeType)) {
+                    mimeType = 'video/webm;codecs=vp9,opus';
+                }
+                if (!MediaRecorder.isTypeSupported(mimeType)) {
+                    mimeType = 'video/webm';
                 }
 
-                const mimeType = selectedModel.format === '3gp' ? 'video/webm' : 'video/webm;codecs=vp8';
-                const mediaRecorder = new MediaRecorder(stream, {
+                const mediaRecorder = new MediaRecorder(combinedStream, {
                     mimeType: mimeType,
                     videoBitsPerSecond: selectedModel.bitrate
                 });
@@ -723,51 +733,58 @@
                     mediaRecorder.onerror = reject;
                 });
 
-                mediaRecorder.start();
-
-                const frameDuration = 1 / targetFps;
-                const totalFrames = Math.ceil(duration * targetFps);
-                let currentFrame = 0;
+                mediaRecorder.start(100);
 
                 progressText.textContent = 'ממיר...';
 
+                const totalFrames = Math.ceil(duration * targetFps);
+                let currentFrame = 0;
+                const frameDuration = 1 / targetFps;
+
                 await new Promise((resolve) => {
                     function processFrame() {
-                        if (currentFrame >= totalFrames) {
+                        if (currentFrame >= totalFrames || video.ended) {
                             resolve();
                             return;
                         }
 
                         const targetTime = currentFrame * frameDuration;
-                        video.currentTime = targetTime;
 
-                        video.onseeked = () => {
+                        const onSeeked = () => {
+                            video.removeEventListener('seeked', onSeeked);
+
                             ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
+                            if (videoTrack.requestFrame) videoTrack.requestFrame();
 
                             const progress = Math.min(100, Math.round((currentFrame / totalFrames) * 100));
                             progressBar.style.width = progress + '%';
                             progressBar.textContent = progress + '%';
-                            progressText.textContent = `ממיר... ${progress}% (${currentFrame}/${totalFrames} פריימים)`;
+                            progressText.textContent = `ממיר... ${progress}% (${currentFrame + 1}/${totalFrames} פריימים)`;
 
                             currentFrame++;
-
-                            if (currentFrame % 10 === 0) {
-                                requestAnimationFrame(processFrame);
-                            } else {
-                                processFrame();
-                            }
+                            setTimeout(processNextFrame, 0);
                         };
+
+                        function processNextFrame() {
+                            if (currentFrame >= totalFrames) {
+                                resolve();
+                                return;
+                            }
+                            video.currentTime = currentFrame * frameDuration;
+                            video.addEventListener('seeked', onSeeked);
+                        }
+
+                        processNextFrame();
                     }
 
-                    video.onloadedmetadata = () => {
-                        processFrame();
-                    };
+                    processFrame();
                 });
 
                 mediaRecorder.stop();
                 convertedBlob = await conversionComplete;
 
                 URL.revokeObjectURL(video.src);
+                if (audioCtx) audioCtx.close();
 
                 progressBar.style.width = '100%';
                 progressBar.textContent = '100%';
@@ -784,6 +801,7 @@
                 progressSection.classList.remove('show');
                 errorSection.classList.add('show');
                 document.getElementById('errorText').textContent = err.message;
+                if (audioCtx) audioCtx.close();
             } finally {
                 convertBtn.classList.remove('converting');
                 convertBtn.disabled = false;
@@ -792,11 +810,10 @@
 
         document.getElementById('downloadBtn').addEventListener('click', () => {
             if (!convertedBlob) return;
-            const ext = selectedModel.format === '3gp' ? 'webm' : 'webm';
             const url = URL.createObjectURL(convertedBlob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `nokia_${selectedModel.id}.${ext}`;
+            a.download = `nokia_${selectedModel.id}.webm`;
             a.click();
             URL.revokeObjectURL(url);
         });
