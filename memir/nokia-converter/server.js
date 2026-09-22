@@ -4,12 +4,28 @@ const ffmpeg = require('fluent-ffmpeg');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const { exec } = require('child_process');
 
 const app = express();
 const PORT = 8080;
 
-app.use(express.static('public'));
+app.use(express.static('public', { maxAge: 0 }));
 app.use(express.json());
+
+const BATCH_PARALLEL = Math.min(4, Math.max(1, Math.floor(os.cpus().length / 3)));
+
+let hasVAAPI = false;
+try {
+  const { execSync } = require('child_process');
+  const out = execSync('ffmpeg -hide_banner -encoders 2>&1', { timeout: 5000 }).toString();
+  hasVAAPI = out.includes('h264_vaapi');
+  if (hasVAAPI) {
+    const devices = fs.readdirSync('/dev/dri').filter(f => f.startsWith('render'));
+    hasVAAPI = devices.length > 0;
+  }
+} catch(e) {}
+console.log(`VAAPI hardware encoding: ${hasVAAPI ? 'ENABLED' : 'DISABLED (CPU only)'}`);
+console.log(`Batch parallel workers: ${BATCH_PARALLEL}`);
 
 const upload = multer({
   dest: path.join(os.tmpdir(), 'nokia-uploads/'),
@@ -55,7 +71,7 @@ const NOKIA_MODELS = {
     audioBitrate: '128k',
     audioSampleRate: 44100,
     format: '3gp',
-    codec: 'h263',
+    codec: 'mpeg4',
     audioCodec: 'aac',
     maxSize: 'ללא הגבלה'
   },
@@ -64,12 +80,12 @@ const NOKIA_MODELS = {
     resolution: '240x320',
     width: 320,
     height: 240,
-    fps: 24,
-    videoBitrate: '1500k',
-    audioBitrate: '192k',
-    audioSampleRate: 44100,
-    format: 'mp4',
-    codec: 'libx264',
+    fps: 15,
+    videoBitrate: '500k',
+    audioBitrate: '64k',
+    audioSampleRate: 22050,
+    format: '3gp',
+    codec: 'mpeg4',
     audioCodec: 'aac',
     maxSize: 'ללא הגבלה'
   },
@@ -299,6 +315,51 @@ const NOKIA_MODELS = {
   }
 };
 
+function buildConvertCommand(inputPath, outputPath, model) {
+  const useVAAPI = hasVAAPI && model.codec === 'libx264';
+  const baseOpts = ['-y', '-pix_fmt', 'yuv420p', '-threads', '0', '-r', String(model.fps)];
+  if (model.format === 'mp4') {
+    baseOpts.push('-movflags', '+faststart');
+  }
+  const cmd = ffmpeg(inputPath)
+    .outputOptions(baseOpts);
+
+  if (useVAAPI) {
+    const hwScaleFilter = `scale=${model.width}:${model.height}:force_original_aspect_ratio=decrease,pad=${model.width}:${model.height}:(ow-iw)/2:(oh-ih)/2:black,setsar=1`;
+    cmd.outputOptions([
+      '-vaapi_device', '/dev/dri/renderD128',
+      '-vf', `${hwScaleFilter},format=nv12,hwupload`,
+      '-c:v', 'h264_vaapi',
+      '-qp', '23',
+      '-profile:v', '66',
+      '-level', '30',
+      '-bf', '0'
+    ]);
+  } else {
+    const scaleFilter = model.codec === 'libx264'
+      ? `scale=${model.width}:${model.height}:force_original_aspect_ratio=decrease,pad=${model.width}:${model.height}:(ow-iw)/2:(oh-ih)/2:black,setsar=1`
+      : `scale=${model.width}:${model.height}`;
+    const opts = [
+      '-c:v', model.codec,
+      '-vf', scaleFilter
+    ];
+    if (model.codec === 'libx264') {
+      opts.push('-preset', 'ultrafast', '-crf', '23', '-profile:v', 'baseline', '-level', '30', '-bf', '0', '-refs', '2');
+    } else {
+      opts.push('-b:v', model.videoBitrate, '-g', String(model.fps * 2));
+    }
+    cmd.outputOptions(opts);
+  }
+
+  cmd.audioCodec(model.audioCodec)
+    .audioBitrate(model.audioBitrate)
+    .audioFrequency(model.audioSampleRate)
+    .outputOptions(['-ac', '1'])
+    .format(model.format);
+
+  return cmd;
+}
+
 app.get('/api/models', (req, res) => {
   const models = Object.entries(NOKIA_MODELS).map(([id, model]) => ({
     id,
@@ -330,25 +391,7 @@ app.post('/api/convert', upload.single('video'), (req, res) => {
 
   res.json({ jobId });
 
-  const command = ffmpeg(inputPath)
-    .videoCodec(model.codec)
-    .audioCodec(model.audioCodec)
-    .videoBitrate(model.videoBitrate)
-    .audioBitrate(model.audioBitrate)
-    .audioFrequency(model.audioSampleRate)
-    .fps(model.fps)
-    .format(model.format)
-    .outputOptions([
-      '-y',
-      '-pix_fmt', 'yuv420p',
-      '-preset', 'ultrafast',
-      '-tune', 'fastdecode',
-      '-threads', '0',
-      '-movflags', '+faststart',
-      '-fflags', '+genpts',
-      '-max_muxing_queue_size', '1024',
-      '-vf', `scale='min(${model.width},iw)':min'(${model.height},ih)':force_original_aspect_ratio=decrease,pad=${model.width}:${model.height}:(ow-iw)/2:(oh-ih)/2:black,setsar=1`
-    ])
+  const command = buildConvertCommand(inputPath, outputPath, model)
     .on('start', (cmdline) => {
       console.log('FFmpeg:', cmdline);
     })
@@ -440,6 +483,228 @@ app.get('/api/info/:modelId', (req, res) => {
   res.json(model);
 });
 
-app.listen(PORT, () => {
+const batchUpload = multer({
+  dest: path.join(os.tmpdir(), 'nokia-uploads/'),
+  limits: { fileSize: 4 * 1024 * 1024 * 1024 }
+});
+
+const activeBatches = new Map();
+
+app.post('/api/convert-batch', batchUpload.array('videos', 100), (req, res) => {
+  const modelId = req.body.model;
+  const folderName = req.body.folderName || 'converted_videos';
+  const model = NOKIA_MODELS[modelId];
+
+  if (!model) {
+    return res.status(400).json({ error: 'Unknown Nokia model' });
+  }
+
+  if (!req.files || req.files.length === 0) {
+    return res.status(400).json({ error: 'No video files uploaded' });
+  }
+
+  const batchId = Date.now().toString();
+  const batchDir = path.join(os.tmpdir(), `nokia-batch-${batchId}`);
+  fs.mkdirSync(batchDir, { recursive: true });
+
+  const jobs = req.files.map((file, i) => ({
+    id: `${batchId}-${i}`,
+    inputPath: file.path,
+    originalName: file.originalname,
+    outputPath: path.join(batchDir, `${path.parse(file.originalname).name}.${model.format}`),
+    status: 'queued',
+    percent: 0,
+    text: 'ממתין...'
+  }));
+
+  const batch = {
+    status: 'converting',
+    folderName,
+    totalFiles: jobs.length,
+    completedFiles: 0,
+    failedFiles: 0,
+    jobs,
+    batchDir,
+    zipPath: path.join(os.tmpdir(), `nokia-batch-${batchId}.zip`),
+    model
+  };
+
+  activeBatches.set(batchId, batch);
+  res.json({ batchId, totalFiles: jobs.length });
+
+  runBatchConversion(batchId);
+});
+
+function runBatchConversion(batchId) {
+  const batch = activeBatches.get(batchId);
+  if (!batch) return;
+
+  let idx = 0;
+  let running = 0;
+
+  function convertNext() {
+    while (running < BATCH_PARALLEL && idx < batch.jobs.length) {
+      const job = batch.jobs[idx++];
+      running++;
+      job.status = 'converting';
+      job.percent = 0;
+
+      const model = batch.model;
+
+      buildConvertCommand(job.inputPath, job.outputPath, model)
+        .on('start', (cmdline) => {
+          console.log(`[Batch ${batchId}] FFmpeg ${job.originalName}: ${cmdline}`);
+        })
+        .on('progress', (progress) => {
+          job.percent = Math.round(progress.percent || 0);
+          job.text = `${job.percent}% - ${progress.timemark || ''}`;
+        })
+        .on('end', () => {
+          console.log(`[Batch ${batchId}] Done: ${job.originalName}`);
+          job.status = 'done';
+          job.percent = 100;
+          job.text = 'הושלם!';
+          batch.completedFiles++;
+          running--;
+          try { fs.unlinkSync(job.inputPath); } catch(e) {}
+          convertNext();
+          if (running === 0 && idx >= batch.jobs.length) {
+            batch.status = 'zipping';
+            createBatchZip(batchId);
+          }
+        })
+        .on('error', (err) => {
+          console.error(`[Batch ${batchId}] Error ${job.originalName}: ${err.message}`);
+          job.status = 'error';
+          job.text = err.message;
+          batch.failedFiles++;
+          running--;
+          try { fs.unlinkSync(job.inputPath); } catch(e) {}
+          try { fs.unlinkSync(job.outputPath); } catch(e) {}
+          convertNext();
+          if (running === 0 && idx >= batch.jobs.length) {
+            batch.status = 'zipping';
+            createBatchZip(batchId);
+          }
+        })
+        .save(job.outputPath);
+    }
+
+    if (idx >= batch.jobs.length && running === 0) {
+      batch.status = 'zipping';
+      createBatchZip(batchId);
+    }
+  }
+
+  convertNext();
+}
+
+function createBatchZip(batchId) {
+  const batch = activeBatches.get(batchId);
+  if (!batch) return;
+
+  const zipFolderName = batch.folderName.replace(/[^a-zA-Z0-9\u0590-\u05FF_-]/g, '_');
+  const cmd = `cd "${batch.batchDir}" && zip -r "${batch.zipPath}" .`;
+
+  exec(cmd, (err) => {
+    const batch2 = activeBatches.get(batchId);
+    if (!batch2) return;
+
+    if (err) {
+      console.error(`[Batch ${batchId}] Zip error:`, err.message);
+      batch2.status = 'error';
+      batch2.error = err.message;
+    } else {
+      batch2.status = 'done';
+      batch2.percent = 100;
+      batch2.text = 'הושלם!';
+
+      batch2.jobs.forEach(job => {
+        try { fs.unlinkSync(job.outputPath); } catch(e) {}
+      });
+      try { fs.rmSync(batch2.batchDir, { recursive: true, force: true }); } catch(e) {}
+    }
+  });
+}
+
+app.get('/api/progress-batch/:batchId', (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.flushHeaders();
+
+  const interval = setInterval(() => {
+    const batch = activeBatches.get(req.params.batchId);
+    if (!batch) {
+      res.write(`data: ${JSON.stringify({ status: 'error', text: 'Batch not found' })}\n\n`);
+      clearInterval(interval);
+      res.end();
+      return;
+    }
+
+    const currentJob = batch.jobs.find(j => j.status === 'converting') || batch.jobs.find(j => j.status === 'queued');
+
+    const payload = {
+      status: batch.status,
+      totalFiles: batch.totalFiles,
+      completedFiles: batch.completedFiles,
+      failedFiles: batch.failedFiles,
+      currentFile: currentJob ? currentJob.originalName : null,
+      currentPercent: currentJob ? currentJob.percent : 0,
+      currentText: currentJob ? currentJob.text : '',
+      overallPercent: Math.round(((batch.completedFiles + batch.failedFiles) / batch.totalFiles) * 100),
+      jobs: batch.jobs.map(j => ({
+        name: j.originalName,
+        status: j.status,
+        percent: j.percent,
+        text: j.text
+      }))
+    };
+
+    if (batch.status === 'zipping') {
+      payload.overallPercent = 100;
+      payload.currentText = 'אורז קבצים...';
+    }
+
+    res.write(`data: ${JSON.stringify(payload)}\n\n`);
+
+    if (batch.status === 'done' || batch.status === 'error') {
+      clearInterval(interval);
+      setTimeout(() => res.end(), 100);
+    }
+  }, 500);
+
+  req.on('close', () => clearInterval(interval));
+});
+
+app.get('/api/download-batch/:batchId', (req, res) => {
+  const batch = activeBatches.get(req.params.batchId);
+  if (!batch || batch.status !== 'done') {
+    return res.status(404).json({ error: 'Batch not ready' });
+  }
+
+  if (!fs.existsSync(batch.zipPath)) {
+    return res.status(404).json({ error: 'Zip file expired' });
+  }
+
+  const zipName = `${batch.folderName || 'converted'}.zip`;
+
+  res.download(batch.zipPath, zipName, (err) => {
+    if (!err) {
+      setTimeout(() => {
+        try { fs.unlinkSync(batch.zipPath); } catch(e) {}
+        activeBatches.delete(req.params.batchId);
+      }, 5000);
+    }
+  });
+});
+
+const server = app.listen(PORT, () => {
   console.log(`Nokia Video Converter running at http://localhost:${PORT}`);
 });
+
+// Big uploads over slow Wi-Fi can take many minutes. Node's default
+// requestTimeout (408 with an EMPTY body) would kill them mid-upload,
+// and would also cut long SSE progress streams. Disable both timeouts.
+server.requestTimeout = 0;
+server.headersTimeout = 0;
