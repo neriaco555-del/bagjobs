@@ -1,0 +1,14 @@
+node_modules/
+*.log
+.DS_Store
+.env
+# Android signing secrets - NEVER commit
+*.jks
+*.keystore
+android/local.properties
+# Android build outputs - NEVER commit (201M+)
+android/app/build/
+android/.gradle/
+android/build/
+*.apk
+*.aab

@@ -438,6 +438,77 @@
       gap: 10px;
     }
 
+    .file-list {
+      margin-top: 15px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(14, 165, 233, 0.08);
+      border: 1px solid rgba(14, 165, 233, 0.15);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .file-item .file-icon { font-size: 18px; flex-shrink: 0; }
+    .file-item .file-name { flex: 1; font-weight: 600; word-break: break-all; }
+    .file-item .file-size { color: #8899aa; white-space: nowrap; font-size: 0.8rem; }
+
+    .file-item .file-remove {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 8px;
+      color: #ef4444;
+      cursor: pointer;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      transition: all 0.2s;
+    }
+
+    .file-item .file-remove:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    .file-count-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(14, 165, 233, 0.15);
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: #0ea5e9;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    .batch-progress {
+      margin-top: 15px;
+    }
+
+    .batch-overall {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .batch-overall .label { color: #8899aa; }
+    .batch-overall .value { color: #12b76a; font-weight: 700; }
+
+    .batch-current {
+      font-size: 0.8rem;
+      color: #6b7f90;
+      margin-top: 6px;
+      text-align: center;
+    }
+
     footer {
       text-align: center;
       padding: 40px 0 20px;
@@ -467,18 +538,20 @@
         <div class="drop-zone" id="dropZone">
           <div class="drop-zone-icon">📁</div>
           <div class="drop-zone-text">
-            גרור סרטון לכאן או <strong>לחץ לבחירה</strong>
+            גרור סרטונים לכאן או <strong>לחץ לבחירה</strong>
           </div>
           <div style="margin-top: 8px; font-size: 0.8rem; color: #4a5568;">
-            MP4, AVI, MKV, MOV, WEBM, FLV ועוד
+            MP4, AVI, MKV, MOV, WEBM, FLV ועוד - ניתן לבחור מספר קבצים
           </div>
         </div>
-        <input type="file" class="file-input" id="fileInput" accept="video/*">
+        <input type="file" class="file-input" id="fileInput" accept="video/*" multiple>
 
-        <div class="file-info" id="fileInfo">
-          <span>🎥</span>
-          <span class="name" id="fileName"></span>
-          <span class="size" id="fileSize"></span>
+        <div class="file-list" id="fileList"></div>
+
+        <div class="folder-name-section" id="folderNameSection" style="display: none; margin-top: 15px;">
+          <label style="font-size: 0.85rem; color: #8899aa; margin-bottom: 6px; display: block;">שם תיקייה להורדה</label>
+          <input type="text" id="folderNameInput" placeholder="הזן שם תיקייה..." 
+            style="width: 100%; padding: 12px 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: #e0e6ed; font-size: 0.95rem; font-family: inherit;">
         </div>
 
         <div class="card-title" style="margin-top: 25px;">
@@ -528,10 +601,17 @@
         </button>
 
         <div class="progress-section" id="progressSection">
+          <div class="batch-progress" id="batchProgress" style="display: none;">
+            <div class="batch-overall">
+              <span class="label">התקדמות כוללת</span>
+              <span class="value" id="batchOverall">0 / 0</span>
+            </div>
+          </div>
           <div class="progress-bar-container">
             <div class="progress-bar" id="progressBar"></div>
           </div>
           <div class="progress-text" id="progressText">מכין המרה...</div>
+          <div class="batch-current" id="batchCurrent"></div>
         </div>
 
         <div class="error-section" id="errorSection">
@@ -579,16 +659,21 @@
   <script>
     let models = [];
     let selectedModel = null;
-    let selectedFile = null;
+    let selectedFiles = [];
 
     const dropZone = document.getElementById('dropZone');
     const fileInput = document.getElementById('fileInput');
-    const fileInfo = document.getElementById('fileInfo');
+    const fileList = document.getElementById('fileList');
+    const folderNameSection = document.getElementById('folderNameSection');
+    const folderNameInput = document.getElementById('folderNameInput');
     const modelGrid = document.getElementById('modelGrid');
     const convertBtn = document.getElementById('convertBtn');
     const progressSection = document.getElementById('progressSection');
     const progressBar = document.getElementById('progressBar');
     const progressText = document.getElementById('progressText');
+    const batchProgress = document.getElementById('batchProgress');
+    const batchOverall = document.getElementById('batchOverall');
+    const batchCurrent = document.getElementById('batchCurrent');
     const resultSection = document.getElementById('resultSection');
     const errorSection = document.getElementById('errorSection');
 
@@ -606,30 +691,68 @@
     dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
       dropZone.classList.remove('dragover');
-      const files = e.dataTransfer.files;
-      if (files.length > 0 && files[0].type.startsWith('video/')) {
-        handleFile(files[0]);
+      const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('video/'));
+      if (files.length > 0) {
+        addFiles(files);
       }
     });
 
     fileInput.addEventListener('change', (e) => {
       if (e.target.files.length > 0) {
-        handleFile(e.target.files[0]);
+        addFiles(Array.from(e.target.files));
+        fileInput.value = '';
       }
     });
 
-    function handleFile(file) {
-      selectedFile = file;
-      document.getElementById('fileName').textContent = file.name;
-      document.getElementById('fileSize').textContent = formatSize(file.size);
-      fileInfo.classList.add('show');
+    function addFiles(files) {
+      files.forEach(file => {
+        if (!selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
+          selectedFiles.push(file);
+        }
+      });
+      renderFileList();
       updateConvertButton();
+    }
+
+    function removeFile(index) {
+      selectedFiles.splice(index, 1);
+      renderFileList();
+      updateConvertButton();
+    }
+
+    function renderFileList() {
+      if (selectedFiles.length === 0) {
+        fileList.innerHTML = '';
+        folderNameSection.style.display = 'none';
+        return;
+      }
+
+      folderNameSection.style.display = 'block';
+
+      const totalSize = selectedFiles.reduce((s, f) => s + f.size, 0);
+
+      fileList.innerHTML = `
+        <div class="file-count-badge">
+          <span>🎥</span>
+          <span>${selectedFiles.length} סרטונים נבחרו</span>
+          <span style="color: #6b7f90;">(${formatSize(totalSize)} סה"כ)</span>
+        </div>
+        ${selectedFiles.map((f, i) => `
+          <div class="file-item">
+            <span class="file-icon">🎬</span>
+            <span class="file-name">${f.name}</span>
+            <span class="file-size">${formatSize(f.size)}</span>
+            <button class="file-remove" onclick="removeFile(${i})">✕</button>
+          </div>
+        `).join('')}
+      `;
     }
 
     function formatSize(bytes) {
       if (bytes < 1024) return bytes + ' B';
       if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+      if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+      return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
     }
 
     async function loadModels() {
@@ -658,7 +781,7 @@
       document.querySelectorAll('.model-card').forEach(c => c.classList.remove('selected'));
       document.querySelector(`.model-card[data-id="${id}"]`).classList.add('selected');
 
-      document.getElementById('specRes').textContent = `${selectedModel.width}x${selectedModel.height} ( landscape)`;
+      document.getElementById('specRes').textContent = `${selectedModel.width}x${selectedModel.height} (landscape)`;
       document.getElementById('specFps').textContent = selectedModel.fps + ' fps';
       document.getElementById('specFormat').textContent = selectedModel.format.toUpperCase();
       document.getElementById('specVbit').textContent = selectedModel.videoBitrate;
@@ -669,17 +792,54 @@
     }
 
     function updateConvertButton() {
-      convertBtn.disabled = !selectedFile || !selectedModel;
+      convertBtn.disabled = selectedFiles.length === 0 || !selectedModel;
+      if (selectedFiles.length > 1) {
+        convertBtn.querySelector('span:last-child').textContent = `המר ${selectedFiles.length} סרטונים`;
+      } else if (selectedFiles.length === 1) {
+        convertBtn.querySelector('span:last-child').textContent = 'המר עכשיו';
+      } else {
+        convertBtn.querySelector('span:last-child').textContent = 'המר עכשיו';
+      }
     }
 
-    convertBtn.addEventListener('click', startConversion);
+    convertBtn.addEventListener('click', startBatchConversion);
 
-    async function startConversion() {
-      if (!selectedFile || !selectedModel) return;
+    function postBatch(formData, onUploadProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/convert-batch');
+        xhr.timeout = 0;
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable && e.total > 0) {
+            onUploadProgress(Math.round((e.loaded / e.total) * 100));
+          }
+        };
+        xhr.onload = () => {
+          const body = (xhr.responseText || '').trim();
+          if (xhr.status >= 200 && xhr.status < 300) {
+            if (!body) {
+              reject(new Error('השרת החזיר תשובה ריקה. נסה שוב, ואם זה חוזר — הפעל מחדש את השרת.'));
+              return;
+            }
+            try {
+              resolve(JSON.parse(body));
+            } catch (err) {
+              reject(new Error(`תגובת שרת לא תקינה (HTTP ${xhr.status}): ${body.slice(0, 120)}`));
+            }
+          } else {
+            reject(new Error(`שגיאת שרת ${xhr.status}: ${body.slice(0, 200) || 'ללא פירוט'}`));
+          }
+        };
+        xhr.onerror = () => reject(new Error('שגיאת רשת — אין חיבור לשרת. בדוק שהשרת פועל.'));
+        xhr.ontimeout = () => reject(new Error('ההעלאה נכשלה (timeout). נסה קובץ קטן יותר.'));
+        xhr.send(formData);
+      });
+    }
 
-      const formData = new FormData();
-      formData.append('video', selectedFile);
-      formData.append('model', selectedModel.id);
+    async function startBatchConversion() {
+      if (selectedFiles.length === 0 || !selectedModel) return;
+
+      const folderName = folderNameInput.value.trim() || 'nokia_converted';
 
       convertBtn.classList.add('converting');
       convertBtn.disabled = true;
@@ -687,36 +847,74 @@
       resultSection.classList.remove('show');
       errorSection.classList.remove('show');
       progressBar.style.width = '0%';
-      progressText.textContent = 'מעלה קובץ...';
+      progressText.textContent = 'מעלה קבצים...';
+      batchCurrent.textContent = '';
+
+      if (selectedFiles.length > 1) {
+        batchProgress.style.display = 'block';
+        batchOverall.textContent = `0 / ${selectedFiles.length}`;
+      } else {
+        batchProgress.style.display = 'none';
+      }
 
       try {
-        const startRes = await fetch('/api/convert', {
-          method: 'POST',
-          body: formData
-        });
+        const formData = new FormData();
+        selectedFiles.forEach(file => formData.append('videos', file));
+        formData.append('model', selectedModel.id);
+        formData.append('folderName', folderName);
 
-        const { jobId } = await startRes.json();
+        const { batchId, totalFiles } = await postBatch(formData, (pct) => {
+          progressBar.style.width = pct + '%';
+          progressText.textContent = `מעלה קבצים... ${pct}%`;
+        });
+        if (!batchId) {
+          throw new Error('השרת לא החזיר מזהה המרה. נסה שוב.');
+        }
         progressText.textContent = 'ממיר...';
 
-        const evtSource = new EventSource(`/api/progress/${jobId}`);
+        const evtSource = new EventSource(`/api/progress-batch/${batchId}`);
 
         evtSource.onmessage = (event) => {
           const data = JSON.parse(event.data);
-          progressBar.style.width = data.percent + '%';
-          progressText.textContent = data.text;
 
-          if (data.status === 'done') {
+          if (selectedFiles.length > 1) {
+            batchOverall.textContent = `${data.completedFiles} / ${data.totalFiles}`;
+          }
+
+          if (data.status === 'converting') {
+            if (data.currentFile) {
+              batchCurrent.textContent = `ממיר: ${data.currentFile}`;
+            }
+            const overallPct = data.overallPercent || 0;
+            const filePct = data.currentPercent || 0;
+            const effectivePct = Math.min(overallPct + (filePct / data.totalFiles), 99);
+            progressBar.style.width = effectivePct + '%';
+            progressText.textContent = data.currentText || 'ממיר...';
+          } else if (data.status === 'zipping') {
+            progressBar.style.width = '99%';
+            progressText.textContent = 'אורז קבצים...';
+            batchCurrent.textContent = 'מכין תיקייה להורדה...';
+          } else if (data.status === 'done') {
             evtSource.close();
+            progressBar.style.width = '100%';
             progressSection.classList.remove('show');
             resultSection.classList.add('show');
-            document.getElementById('resultDetails').textContent =
-              `${selectedModel.name} • ${selectedModel.resolution}`;
 
-            const downloadUrl = `/api/download/${jobId}`;
+            const completed = data.completedFiles;
+            const failed = data.failedFiles;
+            const total = data.totalFiles;
+
+            let details = `${total} סרטונים • ${selectedModel.name} • ${selectedModel.resolution}`;
+            if (failed > 0) {
+              details += `\n${completed} הצליחו, ${failed} נכשלו`;
+            }
+            document.getElementById('resultDetails').textContent = details;
+
+            const downloadUrl = `/api/download-batch/${batchId}`;
 
             const a = document.createElement('a');
             a.href = downloadUrl;
-            a.download = `nokia_${selectedModel.id}.${selectedModel.format}`;
+            a.download = `${folderName}.zip`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -724,13 +922,13 @@
             document.getElementById('downloadBtn').onclick = () => {
               const a2 = document.createElement('a');
               a2.href = downloadUrl;
-              a2.download = `nokia_${selectedModel.id}.${selectedModel.format}`;
+              a2.download = `${folderName}.zip`;
               a2.click();
             };
 
           } else if (data.status === 'error') {
             evtSource.close();
-            throw new Error(data.text);
+            throw new Error(data.error || data.text || 'שגיאה לא ידועה');
           }
         };
 
